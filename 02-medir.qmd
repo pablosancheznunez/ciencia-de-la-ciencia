@@ -214,6 +214,12 @@ Alternativa responsable:
 Porque las prácticas de publicación y citación son muy distintas entre campos, y el factor de impacto describe revistas, no la calidad de los trabajos de cada departamento.
 :::
 
+**Intermedio.** Calcula el índice h de una investigadora con estos artículos y citas: 25, 8, 5, 3, 3, 1.
+
+::: {.webex-solution boton="Ver solución"}
+h = 3. Ordenados de mayor a menor, los tres primeros tienen al menos 3 citas (25, 8 y 5), pero no hay cuatro con al menos 4 citas. Fíjate en que el artículo con 25 citas cuenta igual que el de 5.
+:::
+
 **Avanzado.** Diseña un pequeño cuadro de indicadores para evaluar un grupo de investigación de tu área y justifica cada indicador con el Manifiesto de Leiden.
 
 ::: {.webex-solution boton="Ver solución"}

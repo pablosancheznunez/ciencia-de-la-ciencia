@@ -219,6 +219,12 @@ Resultado típico: las cifras se reproducen tras resolver dependencias no docume
 Reproducibilidad: mismos datos y mismo análisis, mismos resultados. Replicabilidad: datos nuevos para responder la misma pregunta, resultados compatibles.
 :::
 
+**Intermedio.** Calcula el valor predictivo positivo si una de cada cinco hipótesis es verdadera (R = 1/4), la potencia es del 50 % y α = 0,05.
+
+::: {.webex-solution boton="Ver solución"}
+VPP = (0,5 × 0,25) / (0,5 × 0,25 + 0,05) = 0,125 / 0,175 ≈ 0,71. Con la misma probabilidad previa y una potencia del 80 % sería 0,80: la baja potencia reduce la proporción de resultados significativos que son verdaderos.
+:::
+
 **Avanzado.** Intenta reproducir un análisis publicado de tu campo con datos abiertos y documenta el proceso con la clasificación del caso.
 
 ::: {.webex-solution boton="Ver solución"}

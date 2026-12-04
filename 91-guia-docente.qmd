@@ -4,7 +4,7 @@ engine: markdown
 
 # Guía para el profesorado {#sec-guia}
 
-Este libro sirve como manual de un curso de doctorado de unas 40-48 horas sobre investigación sobre la investigación, o de dos cursos independientes: **Fundamentos** (parte I, capítulos 1-6) y **Métodos de la metaciencia** (parte II, capítulos 7-12). También puede leerse de forma autónoma. Cada capítulo equivale a una sesión de 3-4 horas con lectura previa.
+Este libro sirve como manual de un curso de doctorado de unas 50-60 horas sobre investigación sobre la investigación, o de dos cursos independientes: **Fundamentos** (parte I, capítulos 1-6) y **Métodos de la metaciencia** (parte II, capítulos 7-12). Los capítulos 13 y 14 (parte III, integridad e IA generativa) pueden añadirse a cualquiera de los dos o formar un seminario propio. También puede leerse de forma autónoma. Cada capítulo equivale a una sesión de 3-4 horas con lectura previa.
 
 La parte II usa un conjunto de datos real descargado de OpenAlex (`datos/metaciencia_openalex.json`: los 80 artículos más citados que citan a la Open Science Collaboration, 2015) para que todos los métodos se practiquen sobre los mismos datos. Los retos de la parte II están pensados para que cada estudiante pueda hacerlos solo, con datos existentes y codificación propia.
 
@@ -12,7 +12,7 @@ La parte II usa un conjunto de datos real descargado de OpenAlex (`datos/metacie
 
 | Actividad | Peso orientativo | Apoyo en el libro |
 |---|---|---|
-| Retos evaluables (elegir 4 de 6) | 60 % | Un reto por capítulo, con rúbrica en la plantilla de entrega |
+| Retos evaluables (elegir 6 de 14) | 60 % | Un reto por capítulo, con rúbrica en la plantilla de entrega |
 | Presentación de una lectura obligatoria | 20 % | Diapositivas y preguntas para debatir de cada capítulo |
 | Participación y autoevaluaciones | 20 % | Autoevaluaciones y actividades interactivas |
 
@@ -45,3 +45,7 @@ python3 herramientas/diapositivas.py    # diapositivas de clase
 ```
 
 Los datos de las simulaciones son generados con semilla fija y no corresponden a personas reales.
+
+## Editar y ampliar el libro
+
+Cada página tiene el enlace **Editar esta página** (columna derecha): abre el capítulo en GitHub, donde puedes cambiarlo y guardarlo. La web se actualiza sola en unos 30 minutos. La guía [Cómo editar y ampliar el libro](https://github.com/pablosancheznunez/ciencia-de-la-ciencia/blob/main/COMO-EDITAR.md) explica dónde está cada cosa y cómo crear actividades nuevas copiando y adaptando ejemplos.

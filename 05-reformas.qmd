@@ -139,6 +139,12 @@ El preregistro se fecha y se hace público (o embargado) antes de recoger los da
 No: permite hacerlos, pero exige declararlos como exploratorios y distinguirlos de los confirmatorios.
 :::
 
+**Intermedio.** ¿En qué se diferencia un informe registrado de un preregistro?
+
+::: {.webex-solution boton="Ver solución"}
+En un informe registrado, la introducción y el método se someten a revisión por pares **antes** de recoger los datos, y la revista se compromete a publicar el artículo sea cual sea el resultado (aceptación en principio). Un preregistro solo deja constancia pública del plan, sin revisión ni compromiso de publicación.
+:::
+
 **Avanzado.** Redacta un preregistro con la plantilla de OSF para un estudio que podrías hacer tú solo con datos existentes.
 
 ::: {.webex-solution boton="Ver solución"}

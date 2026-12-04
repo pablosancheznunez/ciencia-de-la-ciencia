@@ -191,6 +191,12 @@ Hay 2 × 2 × 2 × 2 = 16 análisis posibles. Si se prueban varios y se informa 
 HARKing (*hypothesizing after the results are known*).
 :::
 
+**Intermedio.** Un análisis tiene tres decisiones con dos opciones cada una (excluir o no valores extremos, controlar o no por edad, transformar o no la variable) y una con cuatro opciones (cuatro formas de medir el resultado). ¿Cuántos análisis distintos son posibles?
+
+::: {.webex-solution boton="Ver solución"}
+2 × 2 × 2 × 4 = 32 análisis. Si se prueban todos y se informa solo del que sale significativo, la probabilidad de un falso positivo es mucho mayor que el 5 % nominal: es el jardín de los senderos que se bifurcan.
+:::
+
 **Avanzado.** Enumera las decisiones analíticas abiertas en tu proyecto actual y calcula cuántos análisis posibles generan.
 
 ::: {.webex-solution boton="Ver solución"}

@@ -251,3 +251,33 @@ Ejecución de todas las combinaciones razonables de decisiones analíticas. → 
 
 ### Métodos mixtos {#gl-mixtos}
 Combinación de métodos cuantitativos y cualitativos en un mismo estudio. → [Capítulo 12](12-disenos.qmd)
+
+### Mala conducta científica {#gl-mala-conducta}
+Fabricación, falsificación o plagio (FFP) al proponer, realizar, revisar o comunicar una investigación. → [Capítulo 13](13-integridad.qmd)
+
+### Retractación {#gl-retractacion}
+Retirada formal de un artículo publicado, con un aviso que explica el motivo. → [Capítulo 13](13-integridad.qmd)
+
+### Fábrica de artículos {#gl-paper-mill}
+Organización que vende artículos fabricados o plagiados, o autorías en ellos (paper mill). → [Capítulo 13](13-integridad.qmd)
+
+### Manipulación de imágenes {#gl-imagenes}
+Alteración, duplicación o reutilización inapropiada de imágenes científicas, por error o de forma deliberada. → [Capítulo 13](13-integridad.qmd)
+
+### Código de conducta {#gl-codigo-conducta}
+Conjunto de principios y buenas prácticas de integridad, como el código europeo de ALLEA. → [Capítulo 13](13-integridad.qmd)
+
+### IA generativa {#gl-ia-generativa}
+Modelos que producen texto, imágenes o código nuevos a partir de instrucciones, como los modelos de lenguaje. → [Capítulo 14](14-ia-investigacion.qmd)
+
+### Referencia inventada {#gl-referencia-inventada}
+Cita generada por una herramienta de IA que parece real pero no existe o no dice lo que se le atribuye. → [Capítulo 14](14-ia-investigacion.qmd)
+
+### Declaración de uso de IA {#gl-declaracion-ia}
+Texto de un manuscrito que indica qué herramienta de IA se usó, para qué y cómo se verificó. → [Capítulo 14](14-ia-investigacion.qmd)
+
+### Auditoría de modelos {#gl-auditoria}
+Comprobación sistemática del comportamiento de un modelo de IA en tareas concretas. → [Capítulo 14](14-ia-investigacion.qmd)
+
+### Vocabulario en exceso {#gl-vocabulario-exceso}
+Aumento repentino de ciertas palabras en un corpus que sirve para estimar el uso de modelos de lenguaje a gran escala. → [Capítulo 14](14-ia-investigacion.qmd)

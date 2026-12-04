@@ -106,6 +106,12 @@ Inquietud: «Me parece que en mi campo casi nadie comparte los datos».
 Por ejemplo: «¿Qué proporción de errores introducidos deliberadamente en un manuscrito detectan los revisores?» o «¿Coinciden los revisores de un mismo manuscrito en su recomendación?». Una pregunta investigable define qué se mide.
 :::
 
+**Intermedio.** Clasifica estas preguntas como descriptivas, de asociación o causales: (a) ¿Cuántos artículos españoles se publican en abierto? (b) ¿Reciben más citas los artículos con datos abiertos? (c) ¿Aumenta la reproducibilidad una política obligatoria de datos abiertos?
+
+::: {.webex-solution boton="Ver solución"}
+(a) Descriptiva; (b) de asociación (los artículos con datos abiertos pueden diferir en muchas otras cosas); (c) causal: para responderla haría falta un diseño que compare con un contrafactual creíble, por ejemplo antes y después de la política frente a revistas sin ella.
+:::
+
 **Avanzado.** Formula una pregunta descriptiva y otra causal sobre una práctica de tu campo y esboza los datos que necesitarías.
 
 ::: {.webex-solution boton="Ver solución"}

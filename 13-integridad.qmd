@@ -1,0 +1,256 @@
+---
+engine: markdown
+---
+
+# Capítulo 13. Integridad científica: fraude, retractaciones y fábricas de artículos {#sec-cap13}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Distinguir la mala conducta científica (fabricación, falsificación y plagio) de las prácticas cuestionables y del error honesto.
+- Interpretar los datos sobre retractaciones y lo que dicen (y no dicen) sobre el fraude.
+- Reconocer señales de manipulación de imágenes y de artículos procedentes de «fábricas de artículos».
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Mala conducta científica](92-glosario.qmd#gl-mala-conducta) · [Retractación](92-glosario.qmd#gl-retractacion) · [Fábrica de artículos](92-glosario.qmd#gl-paper-mill) · [Manipulación de imágenes](92-glosario.qmd#gl-imagenes) · [Código de conducta](92-glosario.qmd#gl-codigo-conducta)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Fanelli, D. (2009). [How many scientists fabricate and falsify research? A systematic review and meta-analysis of survey data](https://doi.org/10.1371/journal.pone.0005738). *PLoS ONE*, 4(5), e5738.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @fang2012 — La mayoría de las retractaciones se deben a mala conducta, no a errores.
+- @bik2016 — Cuántos artículos biomédicos contienen imágenes duplicadas de forma inapropiada.
+
+## 1. Un continuo, no un interruptor
+
+La integridad científica no se reduce a «fraude sí o no». Conviene pensar en un continuo:
+
+```{dot}
+//| label: fig-c13-continuo
+//| fig-cap: "Del error honesto a la mala conducta: un continuo con distintas respuestas."
+//| fig-alt: "Tres cajas de izquierda a derecha: error honesto, que se corrige; prácticas cuestionables, que se previenen con reformas y formación; y mala conducta (fabricación, falsificación, plagio), que se investiga y sanciona."
+digraph {
+  bgcolor="white"; pad=0.2; rankdir=LR;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#1a4d8f", fontname="Helvetica", fontsize=11];
+  edge [color="#45433f", fontname="Helvetica", fontsize=10];
+  e [label="Error honesto\n→ corregir", fillcolor="#eaf6ef"]; q [label="Prácticas cuestionables\n→ prevenir y formar", fillcolor="#fff7e0"]; m [label="Mala conducta (FFP)\n→ investigar y sancionar", fillcolor="#fdf0e8"];
+  e -> q -> m;
+}
+```
+
+- **Mala conducta** en sentido estricto (FFP): **fabricación** (inventar datos o resultados), **falsificación** (manipular materiales, equipos, procesos o datos, u omitirlos, de modo que el registro no refleje la investigación) y **plagio** (apropiarse de ideas, procesos, resultados o palabras ajenas sin el reconocimiento debido).
+- **Prácticas cuestionables**: las vistas en el capítulo 4 (analizar hasta encontrar significación, no informar de todas las variables, autoría regalada…).
+- **Error honesto**: forma parte de la ciencia; lo que importa es corregirlo de forma transparente.
+
+El *Código Europeo de Conducta para la Integridad en la Investigación* (ALLEA, revisado en 2023) resume los principios que se espera de cualquier investigador: **fiabilidad, honestidad, respeto y responsabilidad**.
+
+## 2. ¿Cuánto fraude hay?
+
+Es difícil saberlo, porque el fraude que se detecta es solo una parte. @fanelli2009 combinó encuestas a investigadores y encontró que alrededor de un **2 %** admitía haber fabricado o falsificado datos al menos una vez, y hasta un tercio admitía alguna práctica cuestionable. Cuando se preguntaba por la conducta de colegas, las cifras eran mucho más altas. Las encuestas sobre conductas inapropiadas tienden a **subestimar** la frecuencia real, porque la gente no siempre admite lo que ha hecho.
+
+Las **retractaciones** (la retirada formal de un artículo publicado) son otra fuente. @fang2012 analizaron más de 2000 retractaciones en biomedicina y encontraron que la mayoría se debía a mala conducta (fraude o sospecha de fraude, publicación duplicada o plagio), y no a errores. Desde 2023, la base de datos de **Retraction Watch** se distribuye abiertamente a través de Crossref, lo que facilita estudiar las retractaciones a gran escala.
+
+::: {.callout-warning}
+## Cuidado al interpretar las retractaciones
+Más retractaciones en un país, una revista o un año **no** significa necesariamente más fraude: puede significar más vigilancia, mejores procedimientos editoriales o más visibilidad. Es el mismo problema de medida del capítulo 2.
+:::
+
+```{webr}
+#| autorun: true
+# Motivos de 2047 retractaciones (recuentos aproximados a partir de los porcentajes de Fang et al., 2012)
+motivos <- c("Fraude o sospecha" = 889, "Publicación duplicada" = 290,
+             "Plagio" = 200, "Error honesto" = 436, "Otros o desconocido" = 232)
+round(100 * motivos / sum(motivos), 1)
+barplot(sort(motivos), horiz = TRUE, las = 1, col = "#2a78d6", border = NA,
+        main = "Motivos de retractación", xlab = "Número de artículos", cex.names = 0.8)
+```
+
+### Ejercicio 13.1 {.unnumbered}
+
+¿Qué porcentaje de las retractaciones se debe a **mala conducta** (fraude o sospecha, duplicación y plagio)?
+
+```{webr}
+#| exercise: c13_mala
+#| setup: true
+motivos <- c("Fraude o sospecha" = 889, "Publicación duplicada" = 290,
+             "Plagio" = 200, "Error honesto" = 436, "Otros o desconocido" = 232)
+```
+
+```{webr}
+#| exercise: c13_mala
+mala <- motivos[c("Fraude o sospecha", "Publicación duplicada", "Plagio")]
+100 * sum(mala) / ______
+```
+
+::: {.hint exercise="c13_mala"}
+Divide entre el total de retractaciones: `sum(motivos)`.
+:::
+
+::: {.solution exercise="c13_mala"}
+```r
+mala <- motivos[c("Fraude o sospecha", "Publicación duplicada", "Plagio")]
+100 * sum(mala) / sum(motivos)
+```
+Alrededor del 67 %: dos de cada tres retractaciones de ese estudio se debían a mala conducta, frente a una de cada cinco por error.
+:::
+
+```{webr}
+#| exercise: c13_mala
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), 100 * 1379 / 2047, tolerance = 1e-6))) list(correct = TRUE, message = "Correcto: unos 67 %.") else
+  list(correct = FALSE, message = "Divide entre sum(motivos).")
+```
+
+## 3. Imágenes manipuladas
+
+En biomedicina, muchas pruebas se presentan como imágenes (geles, microscopía). @bik2016 revisaron a ojo más de 20 000 artículos y encontraron que en torno al **4 %** contenía imágenes problemáticas: paneles duplicados que se presentaban como experimentos distintos, a veces girados, recortados o reflejados. No todas se deben a fraude (también hay errores al montar figuras), pero todas exigen una explicación.
+
+## Laboratorio: encuentra los paneles duplicados {#lab-c13-imagenes}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · se ejecuta en tu navegador
+:::
+
+Estos seis paneles simulan bandas de un gel de proteínas de seis experimentos supuestamente distintos. Dos de ellos son **el mismo panel**, uno reflejado horizontalmente. Pulsa los dos que creas duplicados.
+
+```{ojs}
+//| echo: false
+{
+  let semilla = 7;
+  const azar = () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
+  const banda = () => Array.from({length: 5}, (_, i) => ({x: 12 + i * 26 + azar() * 6, w: 14 + azar() * 10, o: 0.25 + azar() * 0.7, y: 30 + azar() * 40}));
+  const paneles = Array.from({length: 6}, banda);
+  paneles[4] = paneles[1].map(b => ({...b}));   // el 5 copia el 2 (reflejado al dibujar)
+  const svg = (bs, espejo) => `<svg viewBox="0 0 150 100" width="100%" aria-hidden="true"><rect width="150" height="100" fill="#f2f1ee"/>
+     <g ${espejo ? 'transform="translate(150,0) scale(-1,1)"' : ""}>${bs.map(b => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="7" rx="3" fill="#1d1d1b" fill-opacity="${b.o}"/>`).join("")}</g></svg>`;
+  const raiz = html`<div><div class="geles">${paneles.map((p, i) => `<button type="button" class="gel" data-i="${i}" aria-pressed="false" aria-label="Panel ${i + 1}">${svg(p, i === 4)}<span>Panel ${i + 1}</span></button>`).join("")}</div>
+    <p class="gel-res" role="status" aria-live="polite">Elige dos paneles.</p>
+    <style>.geles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;max-width:520px}.gel{border:2px solid var(--bs-border-color);border-radius:.4rem;background:transparent;padding:.3rem;color:inherit}.gel span{font-size:.8rem}.gel[aria-pressed=true]{border-color:#eb6834}</style></div>`;
+  let elegidos = [];
+  raiz.addEventListener("click", e => {
+    const b = e.target.closest(".gel"); if (!b) return;
+    const i = +b.dataset.i;
+    elegidos = elegidos.includes(i) ? elegidos.filter(x => x !== i) : [...elegidos, i].slice(-2);
+    raiz.querySelectorAll(".gel").forEach(g => g.setAttribute("aria-pressed", elegidos.includes(+g.dataset.i) ? "true" : "false"));
+    const r = raiz.querySelector(".gel-res");
+    if (elegidos.length < 2) { r.textContent = "Elige dos paneles."; r.className = "gel-res"; return; }
+    const ok = elegidos.includes(1) && elegidos.includes(4);
+    r.className = "gel-res " + (ok ? "lab-bien" : "lab-mal");
+    r.textContent = ok ? "Correcto: el panel 5 es el 2 reflejado. Fíjate en la posición relativa y la intensidad de las bandas, no en su lugar absoluto." : "Todavía no. Busca un patrón de bandas (anchura, intensidad, separación) que se repita en orden inverso.";
+  });
+  return raiz;
+}
+```
+:::
+
+## 4. Fábricas de artículos
+
+Las **fábricas de artículos** (*paper mills*) son organizaciones que venden artículos fabricados o plagiados, o autorías en ellos, a investigadores que necesitan publicar. Un informe de COPE y STM (2022) describió el problema y las señales que usan las editoriales para detectarlo. Desde entonces, varias editoriales han retractado miles de artículos de números especiales en los que la revisión por pares había sido manipulada.
+
+Señales frecuentes (ninguna basta por sí sola):
+
+- Textos con **frases torturadas**: sinónimos absurdos producidos por herramientas de parafraseo para evitar los detectores de plagio (por ejemplo, *counterfeit consciousness*, «conciencia falsificada», en lugar de *artificial intelligence*).
+- Figuras o tablas muy parecidas en artículos de autores sin relación entre sí.
+- Autores y revisores con correos no institucionales, o cambios de autoría tras la aceptación.
+- Referencias irrelevantes o citas cruzadas entre artículos del mismo «lote».
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## Qué hacer si encuentras un problema en un artículo publicado
+Una doctoranda, al leer un artículo para su revisión bibliográfica, ve que dos paneles de una figura parecen el mismo, uno girado.
+
+1. **Comprobar con calma**: amplía la imagen, compárala con la del material suplementario y anota exactamente qué ve. Un error al montar la figura es posible.
+2. **No acusar en público**: el objetivo es corregir el registro científico, no señalar a personas.
+3. **Comunicar por los cauces**: escribe a la revista (al editor o a la oficina de integridad de la editorial) con una descripción objetiva. También puede comentar en **PubPeer**, donde los autores suelen responder.
+4. **Seguir**: las revistas pueden publicar una **corrección**, una **expresión de preocupación** o una **retractación**. En su revisión bibliográfica, la doctoranda anota la incidencia y comprueba el estado del artículo antes de citarlo.
+:::
+
+## Ejercicios graduados
+
+**Básico.** Clasifica: un investigador redondea los valores *p* de 0,054 a 0,05 para que parezcan significativos.
+
+::: {.webex-solution boton="Ver solución"}
+Es **falsificación**: los datos informados no reflejan los resultados reales. No es un error de redondeo inocente porque cambia la conclusión.
+:::
+
+**Intermedio.** ¿Por qué un aumento de las retractaciones en un país puede ser una buena noticia?
+
+::: {.webex-solution boton="Ver solución"}
+Porque puede reflejar más vigilancia y mejores procedimientos para corregir la literatura, no necesariamente más fraude. Para distinguirlo harían falta datos sobre la detección y los motivos.
+:::
+
+**Avanzado.** Descarga datos de retractaciones de tu área (por ejemplo, desde Crossref, que distribuye la base de Retraction Watch) y describe los motivos más frecuentes y su evolución.
+
+::: {.webex-solution boton="Ver solución"}
+Cuenta las retractaciones por motivo y año, y relaciónalas con el número total de artículos publicados en cada año (una tasa, no solo recuentos).
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c13-tipo titulo="¿Error, práctica cuestionable o mala conducta?" categorias="Error honesto|Práctica cuestionable|Mala conducta"}
+- Inventar los datos de diez participantes que no se presentaron → Mala conducta
+- Equivocarse de columna al copiar los resultados y corregirlo después → Error honesto
+- Probar varios análisis y publicar solo el que sale significativo → Práctica cuestionable
+- Copiar párrafos de otro artículo sin citarlo → Mala conducta
+- Incluir como autor a un jefe que no ha participado → Práctica cuestionable
+- Recortar una imagen para ocultar una banda que no encaja → Mala conducta // Es falsificación.
+:::
+
+::: {.ordenar #ia-c13-pasos titulo="Ordena la respuesta ante una posible imagen duplicada"}
+1. Revisar con calma y documentar lo que se ve
+2. Descartar un error evidente revisando el material suplementario
+3. Comunicarlo a la revista o a la editorial con una descripción objetiva
+4. Seguir el estado del artículo antes de citarlo
+:::
+
+## Reto evaluable {#reto-c13}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 13 · Integridad en tu campo
+1. Busca en Retraction Watch o en Crossref tres retractaciones de tu área y clasifica su motivo.
+2. Lee el código de conducta de integridad de tu universidad o el código europeo de ALLEA y resume los cuatro principios con ejemplos de tu trabajo.
+3. Describe qué harías si detectaras un problema en un artículo publicado y a qué cauces acudirías.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. Las siglas FFP corresponden a fabricación, falsificación y {{< fitb "plagio" ignorecase=true >}}
+2. Según @fanelli2009, alrededor del {{< mcq "0,1 %" "*2 %" "20 %" >}} admitía haber fabricado o falsificado datos
+3. Las encuestas sobre conductas inapropiadas tienden a sobrestimar su frecuencia. {{< torf false >}}
+4. Según @fang2012, la mayoría de las retractaciones se debía a {{< mcq "errores" "*mala conducta" "problemas técnicos de las revistas" >}}
+5. Más retractaciones en un país demuestran que hay más fraude. {{< torf false >}}
+6. @bik2016 encontraron imágenes problemáticas en torno al {{< mcq "0,4 %" "*4 %" "40 %" >}} de los artículos revisados
+7. Las organizaciones que venden artículos fabricados se llaman fábricas de {{< fitb "artículos" "articulos" ignorecase=true >}}
+8. Si detectas una posible imagen duplicada en un artículo, ¿qué es lo más adecuado?
+
+{{< longmcq "Denunciarlo en redes sociales con el nombre de los autores" "*Documentarlo y comunicarlo a la revista o en PubPeer con una descripción objetiva" "Ignorarlo, porque no es tu responsabilidad" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- Es la definición estricta de mala conducta.
+- Y hasta un tercio admitía prácticas cuestionables.
+- Tienden a subestimarla.
+- Fraude o sospecha, duplicación y plagio.
+- También puede reflejar más vigilancia.
+- Unos 800 de más de 20 000 artículos.
+- *Paper mills*.
+- El objetivo es corregir el registro científico.
+:::

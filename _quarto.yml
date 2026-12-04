@@ -12,6 +12,9 @@ project:
   - moodle
   - sw.js
 book:
+  repo-url: https://github.com/pablosancheznunez/ciencia-de-la-ciencia
+  repo-branch: main
+  repo-actions: [edit, issue, source]
   title: Investigación sobre la investigación
   subtitle: Ciencia de la ciencia, metaciencia y sus métodos
   author:
@@ -56,6 +59,10 @@ book:
     - 10-textos.qmd
     - 11-sintesis.qmd
     - 12-disenos.qmd
+  - part: Parte III. Retos actuales
+    chapters:
+    - 13-integridad.qmd
+    - 14-ia-investigacion.qmd
   appendices:
   - 94-laboratorio.qmd
   - 91-guia-docente.qmd
@@ -64,6 +71,7 @@ lang: es
 crossref:
   chapters: false
 filters:
+- ficha.lua
 - webex
 - interactivos
 - glosario.lua
@@ -95,6 +103,7 @@ format:
     include-in-header:
     - laboratorio.html
     include-after-body:
+    - interfaz.html
     - accesibilidad.html
     - progreso.html
 webr:

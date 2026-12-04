@@ -1,0 +1,238 @@
+---
+engine: markdown
+---
+
+# Capítulo 14. La IA generativa en la investigación {#sec-cap14}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Describir cómo usan los investigadores la IA generativa y qué riesgos plantea para la integridad y la reproducibilidad.
+- Conocer las políticas editoriales sobre autoría y declaración del uso de IA.
+- Estudiar la IA en la ciencia con los métodos de la metaciencia: encuestas, bibliometría y auditorías.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[IA generativa](92-glosario.qmd#gl-ia-generativa) · [Referencia inventada](92-glosario.qmd#gl-referencia-inventada) · [Declaración de uso de IA](92-glosario.qmd#gl-declaracion-ia) · [Auditoría de modelos](92-glosario.qmd#gl-auditoria) · [Vocabulario en exceso](92-glosario.qmd#gl-vocabulario-exceso)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Van Noorden, R.; Perkel, J. M. (2023). [AI and science: What 1,600 researchers think](https://doi.org/10.1038/d41586-023-02980-0). *Nature*, 621(7980), 672-675.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @walters2023 — Cuántas de las referencias que genera un chatbot no existen o tienen errores.
+
+## 1. Usos y expectativas
+
+La IA generativa (modelos de lenguaje como los que hay detrás de los chatbots, y modelos que generan imágenes o código) se ha incorporado muy rápido al trabajo científico. En la encuesta de @vannoorden2023, los investigadores citaban como usos más frecuentes **escribir y corregir textos**, **programar** y **buscar o resumir literatura**, y entre sus preocupaciones, la **difusión de información errónea**, la facilidad para el **plagio** y la introducción de **errores o sesgos** en los artículos.
+
+| Uso | Beneficio posible | Riesgo para la ciencia |
+|---|---|---|
+| Redacción y traducción | Menos barreras para quien escribe en otro idioma | Afirmaciones más fuertes que los datos; pérdida de voz |
+| Programación | Más rapidez en tareas rutinarias | Errores difíciles de ver; código que no se entiende |
+| Revisión de literatura | Orientación inicial en un tema nuevo | **Referencias inventadas**; sesgo hacia lo más citado |
+| Análisis de datos | Exploración rápida | Análisis no reproducibles; resultados no verificados |
+| Revisión por pares | Ayuda con la redacción del informe | Violación de la confidencialidad del manuscrito |
+
+: Usos de la IA generativa en investigación {#tbl-c14-usos}
+
+## 2. Referencias inventadas
+
+Los modelos de lenguaje generan texto plausible, no texto verificado. Por eso pueden producir **referencias que no existen**: autores reales con títulos inventados, DOI que no resuelven o revistas que nunca publicaron ese artículo. @walters2023 pidieron a ChatGPT revisiones bibliográficas breves y comprobaron las referencias: una gran parte de las generadas por GPT-3.5 eran inventadas, y aunque la proporción era menor con GPT-4, seguía lejos de cero.
+
+## Laboratorio: ¿cuántas referencias inventadas se cuelan? {#lab-c14-referencias}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · se ejecuta en tu navegador
+:::
+
+Supón que una herramienta genera un porcentaje de referencias inventadas y que tú verificas solo una parte. ¿Cuántas llegarán al texto final? ¿Qué probabilidad hay de que se cuele al menos una?
+
+```{ojs}
+//| echo: false
+rango = window.Lab.rango
+viewof f_inv = rango("Referencias inventadas por la herramienta", [0, 0.6], {step: 0.01, value: 0.2, formato: x => Math.round(x * 100) + " %"})
+viewof n_ref = rango("Referencias en el texto", [5, 80], {step: 1, value: 30})
+viewof p_ver = rango("Proporción que verificas", [0, 1], {step: 0.05, value: 0.5, formato: x => Math.round(x * 100) + " %"})
+```
+
+```{ojs}
+//| echo: false
+{
+  const q = f_inv * (1 - p_ver), esperadas = n_ref * q, alguna = 1 - (1 - q) ** n_ref;
+  const d = html`<div role="status"></div>`;
+  d.innerHTML = `<p>Referencias inventadas que llegarían al texto: <strong>${esperadas.toFixed(1).replace(".", ",")}</strong> de media.
+    Probabilidad de que se cuele al menos una: <strong>${Math.round(100 * alguna)} %</strong>.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:3px;max-width:520px" aria-hidden="true">${Array.from({length: n_ref}, (_, i) => `<span style="width:14px;height:14px;border-radius:3px;background:${i < Math.round(esperadas) ? "#c0392b" : "#2a78d6"}"></span>`).join("")}</div>
+    <p style="font-weight:600" class="${p_ver === 1 ? "lab-bien" : alguna > 0.5 ? "lab-mal" : "lab-medio"}">${p_ver === 1 ? "Verificándolas todas, ninguna se cuela: es la única política segura." : "Mientras no verifiques todas, el riesgo crece con el número de referencias."}</p>`;
+  return d;
+}
+```
+:::
+
+El cálculo es el de una probabilidad complementaria: si cada referencia tiene una probabilidad *q* de ser inventada y no detectada, la de que no se cuele ninguna entre *n* es (1 − *q*)^*n*.
+
+### Ejercicio 14.1 {.unnumbered}
+
+Con un 10 % de referencias inventadas que no verificas y 25 referencias, ¿qué probabilidad hay de que al menos una sea falsa?
+
+```{webr}
+#| exercise: c14_prob
+1 - (1 - 0.10)^______
+```
+
+::: {.hint exercise="c14_prob"}
+El exponente es el número de referencias: 25.
+:::
+
+::: {.solution exercise="c14_prob"}
+```r
+1 - (1 - 0.10)^25
+```
+Un 93 %: con 25 referencias sin verificar, es casi seguro que alguna es falsa.
+:::
+
+```{webr}
+#| exercise: c14_prob
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), 1 - 0.9^25))) list(correct = TRUE, message = "Correcto: ≈ 0,93.") else
+  list(correct = FALSE, message = "Eleva (1 - 0.10) al número de referencias, 25.")
+```
+
+## 3. Políticas: autoría y declaración
+
+Las políticas editoriales convergen en algunos puntos:
+
+1. **La IA no puede ser autora**: la autoría implica responsabilidad sobre el trabajo, y una herramienta no puede asumirla (COPE, 2023; recomendaciones del ICMJE).
+2. **Los autores responden de todo** el contenido, incluido el producido con ayuda de herramientas.
+3. **Hay que declarar el uso** de IA generativa más allá de la corrección ortográfica: qué herramienta, para qué y cómo se verificó el resultado. Dónde y con qué detalle depende de cada revista.
+4. **Confidencialidad en la revisión por pares**: muchas editoriales prohíben subir manuscritos en revisión a herramientas externas.
+5. **Imágenes**: varias revistas prohíben o restringen las imágenes generadas por IA en los resultados.
+
+::: {.callout-tip}
+## Para la reproducibilidad
+Los modelos cambian con el tiempo y dan respuestas distintas a la misma pregunta. Si la IA forma parte de tu método (por ejemplo, para clasificar textos), documenta el modelo, la versión, la fecha, las instrucciones exactas y los parámetros, guarda las respuestas y valida una muestra con codificación humana. Es lo mismo que pediríamos a cualquier instrumento de medida (capítulo 3).
+:::
+
+## 4. Estudiar la IA con métodos de la metaciencia
+
+La metaciencia ofrece herramientas para estudiar cómo cambia la ciencia con la IA:
+
+- **Encuestas** a investigadores sobre usos, actitudes y normas, como la de @vannoorden2023 (con sus límites: autoselección y respuestas socialmente deseables).
+- **Bibliometría y análisis de textos**: por ejemplo, estudios que detectan el aumento repentino de ciertas palabras (*delve*, *intricate*, *showcase*…) en los resúmenes desde 2023 como huella de textos revisados con modelos de lenguaje (las técnicas de análisis de textos del capítulo 10). Son estimaciones a nivel de corpus, no detectores fiables de un texto concreto.
+- **Análisis de políticas**: qué piden las revistas, las universidades y los financiadores, y si los autores lo cumplen (por ejemplo, cuántos artículos declaran el uso de IA).
+- **Auditorías**: comprobar sistemáticamente el comportamiento de los modelos (cuántas referencias inventan, qué sesgos muestran al resumir literatura).
+
+```{dot}
+//| label: fig-c14-metodos
+//| fig-cap: "Cuatro aproximaciones de la metaciencia al estudio de la IA en la investigación."
+//| fig-alt: "Un círculo central, la IA en la investigación, rodeado por cuatro métodos: encuestas, bibliometría y análisis de textos, análisis de políticas y auditorías de modelos."
+digraph {
+  bgcolor="white"; pad=0.2; layout=neato;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#1a4d8f", fontname="Helvetica", fontsize=11];
+  edge [color="#45433f", len=1.8];
+  c [label="IA en la\ninvestigación", shape=ellipse, fillcolor="#eaf6ef"];
+  a [label="Encuestas"]; b [label="Bibliometría y\nanálisis de textos"]; p [label="Análisis de\npolíticas"]; d [label="Auditorías\nde modelos"];
+  c -> a; c -> b; c -> p; c -> d;
+}
+```
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## Diseñar un estudio sobre la declaración del uso de IA
+Un grupo quiere saber si los artículos de su disciplina declaran el uso de IA generativa como piden las revistas.
+
+1. **Pregunta**: ¿qué proporción de los artículos publicados en 2025 en las 20 revistas principales del área incluye una declaración de uso de IA, y qué dice?
+2. **Datos**: textos completos en acceso abierto; política de cada revista (fecha de entrada en vigor y requisitos).
+3. **Método**: búsqueda de secciones y frases de declaración, codificación de una muestra por dos personas para validar, y modelos que relacionen la declaración con la política de la revista.
+4. **Límites**: no declarar no implica no usar; la detección automática de texto generado no es fiable para artículos concretos, así que no se usa para «acusar» a nadie.
+5. **Ciencia abierta**: preregistro (capítulo 5), datos y código depositados.
+:::
+
+## Ejercicios graduados
+
+**Básico.** ¿Por qué una herramienta de IA no puede figurar como autora de un artículo?
+
+::: {.webex-solution boton="Ver solución"}
+Porque la autoría implica responsabilidad sobre el trabajo (responder de su exactitud e integridad, aprobar la versión final, responder a las preguntas) y una herramienta no puede asumirla.
+:::
+
+**Intermedio.** Busca la política sobre IA de dos revistas de tu área y compáralas en cinco aspectos: autoría, declaración, dónde se declara, imágenes y revisión por pares.
+
+::: {.webex-solution boton="Ver solución"}
+Lo habitual es que coincidan en la autoría y la responsabilidad y difieran en el detalle de la declaración y en las imágenes. Anota la fecha de consulta: las políticas cambian con frecuencia.
+:::
+
+**Avanzado.** Diseña una auditoría breve: pide a una herramienta diez referencias sobre un tema que conozcas y comprueba cuántas existen, cuántas tienen errores y cuántas son inventadas.
+
+::: {.webex-solution boton="Ver solución"}
+Documenta la herramienta, la versión, la fecha y la instrucción exacta. Verifica cada referencia por su DOI o en una base de datos bibliográfica, y clasifícala como correcta, con errores o inexistente.
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c14-uso titulo="¿Uso aceptable o problemático?" categorias="Aceptable con verificación y declaración|Problemático"}
+- Pedir sugerencias de estilo para un párrafo propio y revisarlas una a una → Aceptable con verificación y declaración
+- Citar referencias propuestas por un chatbot sin buscarlas → Problemático
+- Subir un manuscrito que estás revisando para que lo resuma → Problemático // Viola la confidencialidad.
+- Usar un modelo para clasificar 5000 resúmenes, validando una muestra con codificación humana y documentando versión e instrucciones → Aceptable con verificación y declaración
+- Incluir la herramienta como coautora → Problemático
+:::
+
+::: {.clasificar #ia-c14-metodo titulo="¿Qué método de la metaciencia se usa?" categorias="Encuesta|Bibliometría y textos|Análisis de políticas|Auditoría"}
+- Preguntar a 2000 investigadores para qué usan la IA → Encuesta
+- Contar cuántas revistas exigen declarar el uso de IA → Análisis de políticas
+- Medir el aumento de ciertas palabras en los resúmenes desde 2023 → Bibliometría y textos
+- Pedir a un modelo 100 referencias y verificar cuántas existen → Auditoría
+:::
+
+## Reto evaluable {#reto-c14}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 14 · Un estudio metacientífico sobre IA
+1. Formula una pregunta de investigación sobre la IA generativa en tu disciplina.
+2. Elige el método (encuesta, bibliometría, análisis de políticas o auditoría) y justifícalo.
+3. Describe los datos, el análisis y al menos tres límites.
+4. Redacta la declaración de uso de IA que incluirías en el artículo resultante.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. Los modelos de lenguaje generan texto verificado y fiable por diseño. {{< torf false >}}
+2. Una referencia que parece real pero no existe se llama referencia {{< fitb "inventada" "fabricada" "alucinada" ignorecase=true >}}
+3. Según @walters2023, las referencias inventadas desaparecían por completo con GPT-4. {{< torf false >}}
+4. Con un 10 % de referencias falsas sin verificar y 25 referencias, la probabilidad de que se cuele al menos una es de alrededor del {{< mcq "10 %" "50 %" "*93 %" >}}
+5. Las herramientas de IA pueden figurar como autoras si han escrito parte del texto. {{< torf false >}}
+6. Si la IA forma parte del método, hay que documentar el modelo, la versión, la fecha y las {{< fitb "instrucciones" "indicaciones" "prompts" ignorecase=true >}}
+7. El aumento de ciertas palabras en los resúmenes permite saber si un artículo concreto se escribió con IA. {{< torf false >}}
+8. ¿Cuál es la única política que evita que se cuelen referencias inventadas?
+
+{{< longmcq "Usar solo herramientas de pago" "*Verificar todas las referencias en su fuente antes de citarlas" "Pedir a la herramienta que no invente referencias" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- Generan texto plausible, no verificado.
+- También se llaman alucinadas o fabricadas.
+- La proporción era menor, pero no cero.
+- 1 − 0,9²⁵ ≈ 0,93.
+- La autoría implica responsabilidad.
+- Los modelos cambian; sin esa información no se puede reproducir.
+- Son estimaciones a nivel de corpus.
+- Ninguna instrucción garantiza que no invente.
+:::

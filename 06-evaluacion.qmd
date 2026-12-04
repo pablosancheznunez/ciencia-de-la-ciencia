@@ -118,6 +118,12 @@ Cada afirmación va acompañada de evidencias verificables (DOI, enlaces) y, si 
 El narrativo explica la contribución y su importancia con evidencias en varias dimensiones; el tradicional enumera resultados, sobre todo publicaciones.
 :::
 
+**Intermedio.** Según la Declaración de San Francisco (DORA), ¿para qué no debe usarse el factor de impacto de las revistas?
+
+::: {.webex-solution boton="Ver solución"}
+No debe usarse como medida sustitutiva de la calidad de artículos individuales, ni para evaluar las contribuciones de una persona ni para decidir contrataciones, promociones o financiación.
+:::
+
 **Avanzado.** Convierte tu CV en un CV narrativo de dos páginas con las cuatro secciones del caso.
 
 ::: {.webex-solution boton="Ver solución"}
