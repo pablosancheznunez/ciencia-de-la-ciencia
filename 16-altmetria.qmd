@@ -1,0 +1,316 @@
+---
+engine: markdown
+---
+
+# Capítulo 16. Altmetría e impacto social de la investigación {#sec-cap16}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Describir las fuentes de la altmetría (lectores, redes sociales, noticias, documentos de políticas) y qué tipo de atención mide cada una.
+- Analizar la relación entre indicadores alternativos y citas teniendo en cuenta su distribución tan asimétrica.
+- Distinguir atención de impacto social y conocer los métodos para estudiar el impacto más allá de la academia.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Altmetría](92-glosario.qmd#gl-altmetria) · [Lectores de Mendeley](92-glosario.qmd#gl-mendeley) · [Documento de políticas](92-glosario.qmd#gl-politicas) · [Impacto social](92-glosario.qmd#gl-impacto-social) · [Indicador compuesto](92-glosario.qmd#gl-compuesto)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Sugimoto, C. R.; Work, S.; Larivière, V.; Haustein, S. (2017). [Scholarly use of social media and altmetrics: A review of the literature](https://doi.org/10.1002/asi.23833). *Journal of the Association for Information Science and Technology*, 68(9), 2037-2062.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @thelwall2013 — Qué fuentes altmétricas se asocian con las citas y cuáles tienen demasiados ceros para ser útiles.
+- @bornmann2013 — Qué se entiende por impacto social de la investigación y cómo se ha intentado medir.
+- @bornmann2014 — Ventajas e inconvenientes de la altmetría como medida del impacto amplio.
+
+## 1. Más allá de las citas
+
+Las citas miden un tipo de uso: el de otros autores en sus publicaciones, con años de retraso. Desde 2010, el movimiento **altmétrico** propuso aprovechar las huellas que deja la investigación en la web: quién guarda un artículo en su gestor de referencias, quién lo comparte en redes, qué medios lo mencionan, qué documentos de políticas públicas lo citan.
+
+| Fuente | Qué registra | Quién deja la huella | Rapidez |
+|---|---|---|---|
+| **Lectores** (Mendeley, Zotero) | Guardar en el gestor de referencias | Sobre todo estudiantes e investigadores | Semanas |
+| **Redes sociales** (X, Bluesky, Mastodon) | Menciones y enlaces | Público variado, cuentas automáticas | Días |
+| **Noticias y blogs** | Cobertura en medios | Periodistas y divulgadores | Días |
+| **Documentos de políticas** | Citas en informes de gobiernos y organismos | Administraciones, ONG, organismos internacionales | Años |
+| **Wikipedia** | Referencias en artículos | Editores voluntarios | Meses |
+| **Patentes** | Citas en patentes | Empresas y oficinas de patentes | Años |
+
+: Fuentes de la altmetría y qué capturan {#tbl-c16-fuentes}
+
+@sugimoto2017 insisten en que estas fuentes **no son intercambiables**: cada una refleja una comunidad y una motivación distintas. Agregarlas en una sola cifra mezcla cosas muy diferentes.
+
+## 2. Los datos: muchos ceros y unos pocos gigantes
+
+`datos/altmetria.csv` contiene 200 artículos **simulados** con sus citas, lectores de Mendeley, menciones en redes, noticias y documentos de políticas. Los patrones imitan los que describe la literatura.
+
+```{webr}
+#| autorun: true
+a <- read.csv("datos/altmetria.csv")
+fuentes <- c("citas", "lectores_mendeley", "menciones_redes", "noticias", "documentos_politicas")
+data.frame(media = round(colMeans(a[fuentes]), 1),
+           mediana = sapply(a[fuentes], median),
+           pct_ceros = round(100 * colMeans(a[fuentes] == 0)))
+```
+
+Casi todos los artículos tienen lectores, pero el 57 % no tiene ninguna mención en redes y más del 90 % no aparece en ningún documento de políticas. La media es engañosa: en redes, **cinco artículos acumulan el 40 % de todas las menciones**.
+
+```{webr}
+#| autorun: true
+o <- order(a$menciones_redes, decreasing = TRUE)
+a[o[1:5], c("id", "citas", "menciones_redes")]
+round(100 * sum(a$menciones_redes[o[1:5]]) / sum(a$menciones_redes))
+```
+
+El artículo más comentado en redes tiene solo 5 citas. La atención social y la académica siguen lógicas distintas.
+
+## 3. ¿Se parecen a las citas?
+
+Con distribuciones tan asimétricas, la correlación de Pearson se deja arrastrar por los valores extremos. Se usa la de **Spearman**, sobre los rangos:
+
+```{webr}
+#| autorun: true
+round(cor(a[fuentes], method = "spearman")["citas", ], 2)
+```
+
+```{webr}
+#| autorun: true
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(log1p(a$lectores_mendeley), log1p(a$citas), pch = 19, col = "#2a78d680",
+     xlab = "log(1 + lectores)", ylab = "log(1 + citas)", main = "Lectores y citas")
+plot(log1p(a$menciones_redes), log1p(a$citas), pch = 19, col = "#eb683480",
+     xlab = "log(1 + menciones en redes)", ylab = "log(1 + citas)", main = "Redes y citas")
+par(op)
+```
+
+Los **lectores** se parecen mucho a las citas (ρ ≈ 0,77): quien guarda un artículo suele ser quien después lo cita. Por eso se usan como **indicador temprano** de citas. Las **menciones en redes**, en cambio, no se relacionan con ellas (ρ ≈ 0,01): miden otra cosa, la atención pública, que depende del tema, del titular y de quién lo comparta.
+
+### Ejercicio 16.1 · Correlación de rangos {.unnumbered}
+
+Calcula la correlación de Spearman entre citas y lectores de Mendeley.
+
+```{webr}
+#| exercise: c16_spear
+#| setup: true
+a <- read.csv("datos/altmetria.csv")
+```
+
+```{webr}
+#| exercise: c16_spear
+cor(a$citas, a$lectores_mendeley, method = "______")
+```
+
+::: {.hint exercise="c16_spear"}
+El método se indica con su nombre entre comillas: `"spearman"`.
+:::
+
+::: {.solution exercise="c16_spear"}
+```r
+cor(a$citas, a$lectores_mendeley, method = "spearman")
+```
+≈ 0,77: una asociación fuerte. Con Pearson saldría otro valor, muy influido por los pocos artículos con cientos de citas.
+:::
+
+```{webr}
+#| exercise: c16_spear
+#| check: true
+ref <- cor(a$citas, a$lectores_mendeley, method = "spearman")
+if (isTRUE(all.equal(as.numeric(.result), ref))) list(correct = TRUE, message = "Correcto: ρ ≈ 0,77.") else
+  list(correct = FALSE, message = "Usa method = \"spearman\".")
+```
+
+### Ejercicio 16.2 · Artículos con impacto en políticas {.unnumbered}
+
+¿Qué porcentaje de artículos aparece en al menos un documento de políticas?
+
+```{webr}
+#| exercise: c16_pol
+#| setup: true
+a <- read.csv("datos/altmetria.csv")
+```
+
+```{webr}
+#| exercise: c16_pol
+100 * mean(a$documentos_politicas ______ 0)
+```
+
+::: {.hint exercise="c16_pol"}
+«Al menos uno» es «mayor que cero»: `>`.
+:::
+
+::: {.solution exercise="c16_pol"}
+```r
+100 * mean(a$documentos_politicas > 0)
+```
+9 %. Con tan pocos casos, comparar grupos por este indicador exige muestras grandes y cuidado con la interpretación.
+:::
+
+```{webr}
+#| exercise: c16_pol
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), 9))) list(correct = TRUE, message = "Correcto: 9 %.") else
+  list(correct = FALSE, message = "Compara con > 0 y multiplica la media por 100.")
+```
+
+## 4. Los indicadores compuestos
+
+Algunas plataformas resumen la atención en una sola cifra ponderando las fuentes (una noticia «vale» más que una mención en redes). Esos pesos son **decisiones editoriales**, no propiedades de los datos, y cambian el orden de los artículos.
+
+## Laboratorio: ¿quién gana con cada ponderación? {#lab-c16-pesos}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · cálculo en tu navegador
+:::
+
+Cinco artículos del conjunto de datos. Cambia el peso de cada fuente y observa cómo cambia la clasificación por un «índice de atención» compuesto.
+
+```{ojs}
+//| echo: false
+rango = window.Lab.rango
+viewof w_red = rango("Peso de una mención en redes", [0, 5], {step: 0.25, value: 1, formato: x => x.toFixed(2).replace(".", ",")})
+viewof w_not = rango("Peso de una noticia", [0, 20], {step: 1, value: 8})
+viewof w_pol = rango("Peso de un documento de políticas", [0, 30], {step: 1, value: 3})
+viewof w_lec = rango("Peso de un lector de Mendeley", [0, 1], {step: 0.05, value: 0, formato: x => x.toFixed(2).replace(".", ",")})
+```
+
+```{ojs}
+//| echo: false
+{
+  const arts = [
+    {id: "Artículo 134", redes: 79, noticias: 0, politicas: 0, lectores: 18, citas: 5},
+    {id: "Artículo 92", redes: 70, noticias: 1, politicas: 0, lectores: 64, citas: 23},
+    {id: "Artículo 108", redes: 44, noticias: 0, politicas: 0, lectores: 27, citas: 4},
+    {id: "Artículo 171", redes: 19, noticias: 1, politicas: 1, lectores: 58, citas: 1},
+    {id: "Artículo X", redes: 2, noticias: 4, politicas: 2, lectores: 150, citas: 60}
+  ].map(a => ({...a, indice: a.redes * w_red + a.noticias * w_not + a.politicas * w_pol + a.lectores * w_lec}))
+   .sort((x, y) => y.indice - x.indice);
+  const f = x => x.toFixed(1).replace(".", ",");
+  const d = html`<div role="status"></div>`;
+  d.innerHTML = `<table class="table table-sm" style="max-width:36rem"><caption>Clasificación por índice de atención (las citas no entran en el índice)</caption>
+    <thead><tr><th scope="col">Puesto</th><th scope="col">Artículo</th><th scope="col">Índice</th><th scope="col">Citas</th></tr></thead><tbody>
+    ${arts.map((a, i) => `<tr><td>${i + 1}</td><th scope="row">${a.id}</th><td>${f(a.indice)}</td><td>${a.citas}</td></tr>`).join("")}</tbody></table>
+    <p>El «Artículo X» (inventado para el laboratorio) tiene pocas menciones en redes, pero varias noticias, dos documentos de políticas y muchas citas.</p>`;
+  return d;
+}
+```
+:::
+
+## 5. De la atención al impacto social
+
+La atención no es impacto. Que mil cuentas compartan un artículo no significa que haya cambiado una práctica, una política o una decisión. @bornmann2013 distingue entre el impacto **académico** y el impacto **social** (en la sociedad, la economía, la cultura, la salud o el medio ambiente), y subraya que este último es difícil de medir porque se produce tarde, por caminos indirectos y a menudo sin dejar una cita.
+
+| Método | Qué aporta | Limitación |
+|---|---|---|
+| **Citas en documentos de políticas** (bases como Overton) | Huella documentada del uso por administraciones | Cubre mejor a los países y organismos que publican en abierto |
+| **Estudios de caso de impacto** (como en el REF británico) | Narrativa con evidencias de cambios concretos | Costosos; se seleccionan los casos de éxito |
+| **Análisis de contribución** y rutas de impacto | Reconstruye cómo una investigación contribuyó a un cambio | Requiere fuentes documentales detalladas |
+| **Productive interactions** | Estudia las interacciones con actores sociales, no solo los resultados | Difícil de comparar entre proyectos |
+
+: Métodos para estudiar el impacto social {#tbl-c16-impacto}
+
+::: {.callout-warning}
+## Usos responsables
+Los indicadores altmétricos pueden **manipularse** (cuentas automáticas, campañas), favorecen temas llamativos y a quien tiene más seguidores, y su cobertura cambia cuando cambian las plataformas (el acceso gratuito de la investigación a la API de X terminó en 2023). Como recuerdan los principios de evaluación responsable (capítulo 6), sirven para **describir y explorar**, no para evaluar a personas.
+:::
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## ¿Llega la investigación sobre ciencia abierta a las políticas?
+Un estudio quiere saber qué artículos sobre ciencia abierta citan los documentos de políticas europeos.
+
+1. **Muestra**: artículos sobre ciencia abierta (búsqueda en OpenAlex por conceptos y palabras clave, validada con una muestra leída).
+2. **Fuente de impacto**: citas en documentos de políticas (por ejemplo, Overton), con la fecha de consulta y la cobertura de la fuente documentadas.
+3. **Descripción**: porcentaje de artículos citados en políticas, por año y tipo de organismo citante. Se espera una proporción pequeña.
+4. **Comparación**: ¿se citan más los artículos en acceso abierto? Modelo logístico (citado sí/no) con el año, el campo y el acceso abierto (capítulo 10 de *Estadística para la investigación*).
+5. **Lectura cualitativa**: en una muestra de documentos, ¿para qué se cita el artículo: como evidencia, como contexto, de pasada?
+6. **Límites**: atención no es influencia; la cobertura de la fuente es desigual por países e idiomas.
+:::
+
+## Ejercicios graduados
+
+**Básico.** ¿Qué fuente altmétrica usarías como indicador temprano de citas futuras y por qué?
+
+::: {.webex-solution boton="Ver solución"}
+Los lectores de Mendeley (o de otro gestor de referencias): se acumulan antes que las citas y su correlación con ellas es alta, porque los lectores son en gran parte investigadores que después citan.
+:::
+
+**Intermedio.** Compara la media de menciones en redes de los artículos en abierto y cerrados. ¿Hay diferencia? ¿Usarías la media o la proporción de artículos con alguna mención?
+
+::: {.webex-solution boton="Ver solución"}
+`tapply(a$menciones_redes, a$abierto, mean)` da 3,4 frente a 2,5, pero la proporción con alguna mención es casi igual (42 % frente a 43 %). La diferencia de medias se debe a unos pocos artículos muy compartidos; con distribuciones así, informa de varias medidas y usa modelos para recuentos (binomial negativa).
+:::
+
+**Avanzado.** Con la API de Crossref Event Data o de OpenAlex, busca qué información sobre atención en la web está disponible para 20 artículos de tu área. ¿Qué fuentes faltan?
+
+::: {.webex-solution boton="Ver solución"}
+Las fuentes abiertas de altmetría son limitadas: muchas de las más usadas son comerciales (Altmetric, PlumX) y la cobertura de las redes depende del acceso a sus API. Documenta qué fuentes has podido consultar, con qué fecha, y no compares datos de proveedores distintos como si fueran equivalentes.
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c16-fuente titulo="¿Qué mide cada huella?" categorias="Uso académico|Atención pública|Uso en políticas"}
+- Un artículo guardado por 300 usuarios de Mendeley → Uso académico
+- Un artículo compartido por 2 000 cuentas en redes sociales → Atención pública
+- Un informe de la OMS que cita un estudio → Uso en políticas
+- Una noticia en un periódico nacional sobre un artículo → Atención pública
+- Una cita en una guía del Ministerio de Sanidad → Uso en políticas
+:::
+
+::: {.clasificar #ia-c16-uso titulo="¿Uso responsable o no?" categorias="Responsable|No responsable"}
+- Explorar qué temas de un grupo despiertan interés público → Responsable
+- Ordenar a los candidatos de una plaza por su puntuación altmétrica → No responsable
+- Usar los lectores de Mendeley como indicador temprano en un estudio de citas → Responsable
+- Sumar menciones de plataformas distintas sin indicar fuentes ni fechas → No responsable
+:::
+
+## Reto evaluable {#reto-c16}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 16 · Atención frente a citas
+1. Reúne un conjunto de al menos 50 artículos de tu área con citas y al menos dos indicadores alternativos (de una fuente abierta o comercial a la que tengas acceso).
+2. Describe la distribución de cada indicador (ceros, mediana, concentración).
+3. Calcula las correlaciones de Spearman con las citas y represéntalas.
+4. Discute qué tipo de atención mide cada indicador y para qué no debería usarse.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. La fuente altmétrica más asociada con las citas suele ser {{< mcq "las redes sociales" "*los lectores de gestores de referencias" "las noticias" >}}
+2. Con distribuciones muy asimétricas conviene la correlación de {{< fitb "Spearman" ignorecase=true >}}
+3. Muchas menciones en redes demuestran impacto social. {{< torf false >}}
+4. La mayoría de los artículos aparece en algún documento de políticas. {{< torf false >}}
+5. Los pesos de un indicador altmétrico compuesto son {{< mcq "propiedades objetivas de los datos" "*decisiones de quien construye el indicador" "iguales en todas las plataformas" >}}
+6. Los indicadores altmétricos se pueden manipular con cuentas automáticas. {{< torf true >}}
+7. El sistema británico que evalúa el impacto con estudios de caso es el {{< fitb "REF" ignorecase=true >}}
+8. ¿Para qué es adecuado usar la altmetría?
+
+{{< longmcq "Para decidir promociones y plazas" "*Para describir y explorar la atención que recibe la investigación" "Para sustituir la revisión por pares" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- Quien guarda un artículo suele citarlo después.
+- Trabaja con rangos y resiste los valores extremos.
+- Atención no es impacto.
+- En los datos del capítulo, solo el 9 %.
+- Cambian el orden de los artículos.
+- Por eso no deben tener consecuencias para las personas.
+- *Research Excellence Framework*.
+- Describir, no evaluar a personas.
+:::

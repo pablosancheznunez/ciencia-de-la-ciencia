@@ -63,6 +63,8 @@ book:
     chapters:
     - 13-integridad.qmd
     - 14-ia-investigacion.qmd
+    - 15-identificadores.qmd
+    - 16-altmetria.qmd
   appendices:
   - 94-laboratorio.qmd
   - 91-guia-docente.qmd

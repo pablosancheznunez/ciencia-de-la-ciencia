@@ -281,3 +281,24 @@ Comprobación sistemática del comportamiento de un modelo de IA en tareas concr
 
 ### Vocabulario en exceso {#gl-vocabulario-exceso}
 Aumento repentino de ciertas palabras en un corpus que sirve para estimar el uso de modelos de lenguaje a gran escala. → [Capítulo 14](14-ia-investigacion.qmd)
+
+### ORCID {#gl-orcid}
+Identificador persistente de personas investigadoras, de 16 caracteres con un dígito de control final. → [Capítulo 15](15-identificadores.qmd)
+
+### Dígito de control {#gl-control}
+Carácter calculado a partir de los demás de un identificador que permite detectar errores de tecleo. → [Capítulo 15](15-identificadores.qmd)
+
+### Información de investigación abierta {#gl-info-abierta}
+Metadatos sobre la investigación (publicaciones, autores, afiliaciones, citas) disponibles sin restricciones de uso; objetivo de la Declaración de Barcelona (2024). → [Capítulo 15](15-identificadores.qmd)
+
+### Lectores de Mendeley {#gl-mendeley}
+Número de usuarios que han guardado un trabajo en el gestor de referencias Mendeley; se asocia con las citas futuras. → [Capítulo 16](16-altmetria.qmd)
+
+### Documento de políticas {#gl-politicas}
+Informe, guía o norma de una administración u organismo; sus citas a la investigación son una huella de uso fuera de la academia. → [Capítulo 16](16-altmetria.qmd)
+
+### Impacto social {#gl-impacto-social}
+Efecto de la investigación en la sociedad, la economía, la cultura, la salud o el medio ambiente, más allá de la academia. → [Capítulo 16](16-altmetria.qmd)
+
+### Indicador compuesto {#gl-compuesto}
+Cifra que agrega varias fuentes con pesos elegidos por quien la construye. → [Capítulo 16](16-altmetria.qmd)

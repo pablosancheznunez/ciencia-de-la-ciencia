@@ -4,7 +4,7 @@ engine: markdown
 
 # Guía para el profesorado {#sec-guia}
 
-Este libro sirve como manual de un curso de doctorado de unas 50-60 horas sobre investigación sobre la investigación, o de dos cursos independientes: **Fundamentos** (parte I, capítulos 1-6) y **Métodos de la metaciencia** (parte II, capítulos 7-12). Los capítulos 13 y 14 (parte III, integridad e IA generativa) pueden añadirse a cualquiera de los dos o formar un seminario propio. También puede leerse de forma autónoma. Cada capítulo equivale a una sesión de 3-4 horas con lectura previa.
+Este libro sirve como manual de un curso de doctorado de unas 55-65 horas sobre investigación sobre la investigación, o de dos cursos independientes: **Fundamentos** (parte I, capítulos 1-6) y **Métodos de la metaciencia** (parte II, capítulos 7-12). Los capítulos 13 a 16 (parte III: integridad, IA generativa, identificadores e infraestructuras abiertas, y altmetría e impacto social) pueden añadirse a cualquiera de los dos o formar un seminario propio. También puede leerse de forma autónoma. Cada capítulo equivale a una sesión de 3-4 horas con lectura previa.
 
 La parte II usa un conjunto de datos real descargado de OpenAlex (`datos/metaciencia_openalex.json`: los 80 artículos más citados que citan a la Open Science Collaboration, 2015) para que todos los métodos se practiquen sobre los mismos datos. Los retos de la parte II están pensados para que cada estudiante pueda hacerlos solo, con datos existentes y codificación propia.
 
@@ -12,7 +12,7 @@ La parte II usa un conjunto de datos real descargado de OpenAlex (`datos/metacie
 
 | Actividad | Peso orientativo | Apoyo en el libro |
 |---|---|---|
-| Retos evaluables (elegir 6 de 14) | 60 % | Un reto por capítulo, con rúbrica en la plantilla de entrega |
+| Retos evaluables (elegir 7 de 16) | 60 % | Un reto por capítulo, con rúbrica en la plantilla de entrega |
 | Presentación de una lectura obligatoria | 20 % | Diapositivas y preguntas para debatir de cada capítulo |
 | Participación y autoevaluaciones | 20 % | Autoevaluaciones y actividades interactivas |
 
@@ -20,13 +20,13 @@ La rúbrica común de los retos valora la pregunta y las fuentes (20 %), el rigo
 
 ## Actividades interactivas y laboratorios
 
-Cada capítulo incluye actividades de corrección inmediata y laboratorios que se usan sin programar: índice h, valor predictivo positivo de un resultado significativo, simulación de *p-hacking* y escenarios de decisión (análisis que no sale, planificación de prácticas abiertas, comisión de selección). Los ejercicios de R se ejecutan en el navegador con webR. En el PDF y el EPUB, las actividades aparecen en papel con su solución.
+Cada capítulo incluye actividades de corrección inmediata y laboratorios que se usan sin programar: índice h, valor predictivo positivo de un resultado significativo, simulación de *p-hacking*, validador de ORCID, índice de atención compuesto y escenarios de decisión (análisis que no sale, planificación de prácticas abiertas, comisión de selección). Los ejercicios de R se ejecutan en el navegador con webR. En el PDF y el EPUB, las actividades aparecen en papel con su solución.
 
 ## Autoevaluación en Aula Global
 
 Las preguntas de autoevaluación están exportadas a **Moodle XML** en la carpeta `moodle/` del repositorio. Se importan desde *Banco de preguntas → Importar → Formato Moodle XML*.
 
-**Descarga el banco de preguntas:** [todo el libro (Moodle XML)](moodle/autoevaluacion_todo.xml) · por capítulo: [00](moodle/autoevaluacion_00_r_en_el_libro.xml) · [01](moodle/autoevaluacion_01_que_es.xml) · [02](moodle/autoevaluacion_02_medir.xml) · [03](moodle/autoevaluacion_03_reproducibilidad.xml) · [04](moodle/autoevaluacion_04_practicas.xml) · [05](moodle/autoevaluacion_05_reformas.xml) · [06](moodle/autoevaluacion_06_evaluacion.xml) · [07](moodle/autoevaluacion_07_fuentes.xml) · [08](moodle/autoevaluacion_08_bibliometria.xml) · [09](moodle/autoevaluacion_09_redes.xml) · [10](moodle/autoevaluacion_10_textos.xml) · [11](moodle/autoevaluacion_11_sintesis.xml) · [12](moodle/autoevaluacion_12_disenos.xml)
+**Descarga el banco de preguntas:** [todo el libro (Moodle XML)](moodle/autoevaluacion_todo.xml) · por capítulo: [00](moodle/autoevaluacion_00_r_en_el_libro.xml) · [01](moodle/autoevaluacion_01_que_es.xml) · [02](moodle/autoevaluacion_02_medir.xml) · [03](moodle/autoevaluacion_03_reproducibilidad.xml) · [04](moodle/autoevaluacion_04_practicas.xml) · [05](moodle/autoevaluacion_05_reformas.xml) · [06](moodle/autoevaluacion_06_evaluacion.xml) · [07](moodle/autoevaluacion_07_fuentes.xml) · [08](moodle/autoevaluacion_08_bibliometria.xml) · [09](moodle/autoevaluacion_09_redes.xml) · [10](moodle/autoevaluacion_10_textos.xml) · [11](moodle/autoevaluacion_11_sintesis.xml) · [12](moodle/autoevaluacion_12_disenos.xml) · [13](moodle/autoevaluacion_13_integridad.xml) · [14](moodle/autoevaluacion_14_ia_investigacion.xml) · [15](moodle/autoevaluacion_15_identificadores.xml) · [16](moodle/autoevaluacion_16_altmetria.xml)
 
 ## Diapositivas
 

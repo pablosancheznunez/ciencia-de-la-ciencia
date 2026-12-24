@@ -1,1 +1,5 @@
 Datos de los ejercicios del libro. Son simulados con fines didácticos salvo que se indique otra cosa.
+
+metadatos.csv: 120 registros de metadatos simulados (semilla 2028) de tres tipos de editor, con un 1 si el registro incluye resumen, ORCID, ROR, financiador, licencia y referencias (capítulo 15). Los DOI usan el prefijo de pruebas 10.5555 y no existen.
+
+altmetria.csv: 200 artículos simulados (semilla 2028) con citas, lectores de Mendeley, menciones en redes, noticias y documentos de políticas, que imitan los patrones descritos en la literatura (capítulo 16).

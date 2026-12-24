@@ -1,0 +1,370 @@
+---
+engine: markdown
+---
+
+# Capítulo 15. Identificadores persistentes e infraestructuras abiertas {#sec-cap15}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Explicar qué son los identificadores persistentes (DOI, ORCID, ROR) y por qué son la base de cualquier estudio de metaciencia.
+- Normalizar y validar identificadores con código, y medir la calidad de los metadatos de un conjunto de publicaciones.
+- Situar las infraestructuras abiertas de información científica (Crossref, OpenAlex, DataCite) frente a las bases de datos comerciales.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Identificador persistente](92-glosario.qmd#gl-pid) · [ORCID](92-glosario.qmd#gl-orcid) · [ROR](92-glosario.qmd#gl-ror) · [Dígito de control](92-glosario.qmd#gl-control) · [Información de investigación abierta](92-glosario.qmd#gl-info-abierta)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Hendricks, G.; Tkaczyk, D.; Lin, J.; Feeney, P. (2020). [Crossref: The sustainable source of community-owned scholarly metadata](https://doi.org/10.1162/qss_a_00022). *Quantitative Science Studies*, 1(1), 414-427.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @haak2012 — El origen de ORCID y el problema que resuelve: distinguir a personas con el mismo nombre.
+- @wilkinson2016 — Los principios FAIR, en los que los identificadores persistentes son el primer requisito.
+
+## 1. El problema: nombres que no identifican
+
+«J. García» puede ser cientos de personas; «Universidad Carlos III», «UC3M» y «Carlos III University of Madrid» son la misma institución; un artículo puede aparecer con su título en dos idiomas. Cualquier estudio bibliométrico que cuente por nombres arrastra errores de **desambiguación**, y en la investigación sobre la investigación esos errores no son ruido: sesgan resultados contra quienes tienen nombres comunes, compuestos o escritos en otros alfabetos.
+
+Un **identificador persistente** (PID) es un código único, que no se reutiliza y que se puede **resolver**: una dirección que lleva siempre al objeto (o a sus metadatos), aunque cambie de sitio.
+
+| Identificador | Identifica | Ejemplo | Gestionado por |
+|---|---|---|---|
+| **DOI** | Publicaciones, datos, software | `10.1126/science.aac4716` | Crossref, DataCite y otras agencias |
+| **ORCID** | Personas investigadoras | `0000-0001-7845-9506` | ORCID (organización sin ánimo de lucro) |
+| **ROR** | Organizaciones de investigación | `03ths8210` (UC3M) | ROR (comunidad, CC0) |
+| **Crossref Funder ID** | Financiadores | `10.13039/501100011033` (AEI) | Crossref (integrándose en ROR) |
+| **RAiD** | Proyectos de investigación | Código con un registro de metadatos del proyecto | ARDC y agencias de registro (norma ISO 23527) |
+
+: Los identificadores persistentes más usados en la investigación {#tbl-c15-pids}
+
+```{dot}
+//| label: fig-c15-grafo
+//| fig-cap: "Los PID forman un grafo: cada enlace entre identificadores es un dato que se puede analizar."
+//| fig-alt: "Un artículo con DOI en el centro, enlazado con dos autores con ORCID, cada uno afiliado a una institución con ROR; con un conjunto de datos con DOI de DataCite; con un financiador con su identificador; y con las referencias, otros DOI."
+digraph {
+  bgcolor="white"; pad=0.2; rankdir=LR;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#1a4d8f", fontname="Helvetica", fontsize=11];
+  edge [color="#45433f", fontname="Helvetica", fontsize=10];
+  art [label="Artículo\nDOI (Crossref)", fillcolor="#fff7e0"];
+  a1 [label="Autora\nORCID"]; a2 [label="Autor\nORCID"]; i1 [label="Universidad\nROR"]; f [label="Financiador\nROR / Funder ID"]; d [label="Datos\nDOI (DataCite)"]; r [label="Referencias\nDOI"];
+  a1 -> art [label="autora de"]; a2 -> art [label="autor de"]; a1 -> i1 [label="afiliada a"]; a2 -> i1; f -> art [label="financia"]; art -> d [label="usa"]; art -> r [label="cita"];
+}
+```
+
+## 2. Validar un ORCID: el dígito de control
+
+El último carácter de un ORCID es un **dígito de control** calculado con el algoritmo ISO 7064 MOD 11-2 a partir de los 15 anteriores. Sirve para detectar errores de tecleo: si un dígito está mal, casi siempre deja de cuadrar. Puede ser un número del 0 al 9 o una X (que vale 10).
+
+```{webr}
+#| autorun: true
+digito_orcid <- function(base15) {
+  total <- 0
+  for (d in as.integer(strsplit(base15, "")[[1]])) total <- (total + d) * 2
+  r <- (12 - total %% 11) %% 11
+  if (r == 10) "X" else as.character(r)
+}
+valida_orcid <- function(orcid) {
+  limpio <- gsub("[^0-9X]", "", toupper(sub("^https?://orcid.org/", "", orcid)))
+  nchar(limpio) == 16 && digito_orcid(substr(limpio, 1, 15)) == substr(limpio, 16, 16)
+}
+c(valida_orcid("0000-0002-1825-0097"),           # ejemplo oficial de ORCID
+  valida_orcid("https://orcid.org/0000-0001-7845-9506"),
+  valida_orcid("0000-0001-7845-9560"))            # dos dígitos intercambiados
+```
+
+## Laboratorio: comprueba un ORCID {#lab-c15-orcid}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · cálculo en tu navegador; lo que escribes no sale de él
+:::
+
+Escribe un ORCID (con guiones, sin ellos o como URL). Prueba a cambiar un dígito o a intercambiar dos contiguos.
+
+```{ojs}
+//| echo: false
+{
+  const caja = html`<div></div>`;
+  caja.innerHTML = `<label for="c15-orcid" class="form-label">ORCID</label>
+    <input id="c15-orcid" class="form-control" style="max-width:24rem" value="0000-0002-1825-0097" autocomplete="off" spellcheck="false">
+    <div role="status" id="c15-res" style="margin-top:.6rem"></div>`;
+  const inp = caja.querySelector("input"), res = caja.querySelector("#c15-res");
+  const digito = b => { let t = 0; for (const c of b) t = (t + +c) * 2; const r = (12 - t % 11) % 11; return r === 10 ? "X" : String(r); };
+  const pinta = () => {
+    const l = inp.value.toUpperCase().replace(/^HTTPS?:\/\/ORCID\.ORG\//, "").replace(/[^0-9X]/g, "");
+    if (l.length !== 16) { res.innerHTML = `<p class="lab-medio">Tiene ${l.length} caracteres útiles; un ORCID tiene 16.</p>`; return; }
+    const esperado = digito(l.slice(0, 15)), ok = esperado === l[15];
+    const bonito = l.replace(/(.{4})(?=.)/g, "$1-");
+    res.innerHTML = ok ? `<p class="lab-bien"><strong>${bonito}</strong> es un ORCID con dígito de control válido.</p><p>Formato recomendado para citarlo: https://orcid.org/${bonito}</p>`
+                       : `<p class="lab-mal">No cuadra: con esos 15 primeros dígitos, el de control debería ser <strong>${esperado}</strong>, no ${l[15]}.</p>`;
+  };
+  inp.addEventListener("input", pinta); pinta();
+  return caja;
+}
+```
+
+Un dígito de control válido no garantiza que el ORCID **exista** ni que sea de quien dice ser: para eso hay que consultar la API pública de ORCID.
+:::
+
+### Ejercicio 15.1 · El dígito de control {.unnumbered}
+
+Calcula el dígito de control de la base `000000017845950`.
+
+```{webr}
+#| exercise: c15_orcid
+#| setup: true
+digito_orcid <- function(base15) {
+  total <- 0
+  for (d in as.integer(strsplit(base15, "")[[1]])) total <- (total + d) * 2
+  r <- (12 - total %% 11) %% 11
+  if (r == 10) "X" else as.character(r)
+}
+```
+
+```{webr}
+#| exercise: c15_orcid
+digito_orcid("______")
+```
+
+::: {.hint exercise="c15_orcid"}
+Escribe los 15 dígitos entre comillas: `"000000017845950"`.
+:::
+
+::: {.solution exercise="c15_orcid"}
+```r
+digito_orcid("000000017845950")
+```
+`"6"`: el ORCID completo es 0000-0001-7845-9506.
+:::
+
+```{webr}
+#| exercise: c15_orcid
+#| check: true
+if (identical(.result, "6")) list(correct = TRUE, message = "Correcto: 0000-0001-7845-9506.") else
+  list(correct = FALSE, message = "Pasa la cadena \"000000017845950\".")
+```
+
+## 3. Normalizar DOI
+
+Los DOI aparecen escritos de muchas formas: como URL antigua (`dx.doi.org`), con prefijo `doi:`, con mayúsculas o con espacios. Los DOI **no distinguen mayúsculas**, así que la forma canónica para comparar es en minúsculas y sin prefijo; para mostrarlos, Crossref recomienda la URL `https://doi.org/…`.
+
+### Ejercicio 15.2 · ¿Cuántos DOI distintos? {.unnumbered}
+
+Normaliza el vector y cuenta los DOI distintos.
+
+```{webr}
+#| exercise: c15_doi
+#| setup: true
+dois <- c("https://doi.org/10.1126/SCIENCE.AAC4716", "doi:10.1126/science.aac4716",
+          "http://dx.doi.org/10.1126/science.aac4716", " 10.1126/science.aac4716 ",
+          "10.1162/qss_a_00022")
+```
+
+```{webr}
+#| exercise: c15_doi
+norm <- tolower(trimws(dois))
+norm <- sub("^(https?://(dx\\.)?doi\\.org/|doi:)", "", norm)
+length(______(norm))
+```
+
+::: {.hint exercise="c15_doi"}
+La función que elimina los duplicados es `unique()`.
+:::
+
+::: {.solution exercise="c15_doi"}
+```r
+norm <- tolower(trimws(dois))
+norm <- sub("^(https?://(dx\\.)?doi\\.org/|doi:)", "", norm)
+length(unique(norm))
+```
+2: las cuatro primeras formas son el mismo artículo (el de la Open Science Collaboration de 2015).
+:::
+
+```{webr}
+#| exercise: c15_doi
+#| check: true
+if (identical(as.integer(.result), 2L)) list(correct = TRUE, message = "Correcto: 2 DOI distintos.") else
+  list(correct = FALSE, message = "Usa unique() sobre los DOI normalizados.")
+```
+
+## 4. La calidad de los metadatos
+
+Un DOI vale lo que valen los **metadatos** que lo acompañan. Si una editorial no deposita las referencias, sus artículos no aparecen como citantes en las fuentes abiertas; sin ORCID ni ROR, la autoría y la afiliación vuelven a depender de nombres. @hendricks2020 muestran que la completitud varía mucho entre miembros de Crossref, y eso afecta a cualquier estudio que use esos datos.
+
+`datos/metadatos.csv` contiene 120 registros **simulados** de tres tipos de editor, con un 1 si el registro incluye cada elemento:
+
+```{webr}
+#| autorun: true
+m <- read.csv("datos/metadatos.csv")
+elementos <- c("resumen", "orcid", "ror", "financiador", "licencia", "referencias")
+porc <- aggregate(m[elementos], by = list(editor = m$tipo_editor), FUN = function(x) round(100 * mean(x)))
+porc                                   # % de registros con cada elemento
+```
+
+```{webr}
+#| autorun: true
+m$completitud <- rowMeans(m[elementos])
+round(100 * tapply(m$completitud, m$tipo_editor, mean))
+```
+
+Las revistas diamante, muchas de ellas en OJS, depositan licencias (casi siempre abiertas) pero pocas referencias, ORCID o ROR. No es un problema de calidad científica sino de **infraestructura y recursos**: por eso hay iniciativas para mejorar los *plugins* de depósito y apoyar a las revistas pequeñas.
+
+### Ejercicio 15.3 · El elemento más ausente {.unnumbered}
+
+¿Qué elemento falta con más frecuencia en el conjunto de los 120 registros?
+
+```{webr}
+#| exercise: c15_meta
+#| setup: true
+m <- read.csv("datos/metadatos.csv")
+elementos <- c("resumen", "orcid", "ror", "financiador", "licencia", "referencias")
+```
+
+```{webr}
+#| exercise: c15_meta
+p <- colMeans(m[elementos])
+names(p)[which.______(p)]
+```
+
+::: {.hint exercise="c15_meta"}
+Busca la proporción **mínima**: `which.min()`.
+:::
+
+::: {.solution exercise="c15_meta"}
+```r
+p <- colMeans(m[elementos])
+names(p)[which.min(p)]
+```
+`"ror"`: solo el 19 % de los registros identifica la institución con ROR. Un estudio de producción por instituciones con estos datos tendría que volver a desambiguar afiliaciones a partir de texto.
+:::
+
+```{webr}
+#| exercise: c15_meta
+#| check: true
+if (identical(.result, "ror")) list(correct = TRUE, message = "Correcto: ROR, presente en el 19 %.") else
+  list(correct = FALSE, message = "Usa which.min().")
+```
+
+## 5. Infraestructuras abiertas
+
+Durante décadas, la bibliometría dependió de dos bases de datos comerciales, Web of Science y Scopus, con licencias caras y datos que no se pueden redistribuir. Hoy existen alternativas **abiertas**:
+
+| Infraestructura | Qué ofrece | Licencia de los datos |
+|---|---|---|
+| **Crossref** | Metadatos de más de 150 millones de DOI, con referencias abiertas | Metadatos sin restricciones |
+| **DataCite** | DOI de datos, software y otros resultados | CC0 |
+| **OpenAlex** | Grafo de trabajos, autores, instituciones, fuentes y conceptos (capítulo 7) | CC0 |
+| **ORCID** | Perfiles de personas investigadoras | Datos públicos CC0 |
+| **ROR** | Registro de organizaciones | CC0 |
+| **OpenCitations** | Citas abiertas entre DOI | CC0 |
+
+: Infraestructuras abiertas de información científica {#tbl-c15-infra}
+
+La **Declaración de Barcelona sobre la Información de Investigación Abierta** (2024), firmada por universidades, financiadores y agencias de evaluación, compromete a sus firmantes a que la información **sobre** la investigación (metadatos, citas, afiliaciones) sea abierta por defecto, y a usar infraestructuras abiertas en la evaluación. Para la metaciencia es decisivo: un análisis con datos abiertos lo puede reproducir cualquiera (capítulo 3).
+
+::: {.callout-warning}
+## Abierto no significa completo ni correcto
+Las fuentes abiertas heredan los huecos de los metadatos que reciben: afiliaciones mal asignadas, tipos de documento erróneos, autores fusionados o divididos. Antes de un análisis, compara una muestra con otra fuente y con la lectura de los documentos, y documenta la fecha de descarga: OpenAlex cambia cada mes.
+:::
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## Medir la producción de una universidad con datos abiertos
+Una unidad de bibliometría quiere sustituir un informe basado en Scopus por uno con OpenAlex.
+
+1. **Identificar la institución por su ROR** (`03ths8210` para la UC3M) en lugar de buscar variantes del nombre: `filter=authorships.institutions.ror:03ths8210`.
+2. **Descargar con fecha** y guardar la respuesta bruta (JSON) con su huella SHA-256.
+3. **Medir la cobertura**: comparar con la lista de publicaciones del repositorio institucional por DOI normalizado; examinar las que faltan en cada fuente.
+4. **Medir la calidad**: porcentaje de trabajos con ORCID de los autores propios, con resumen y con referencias.
+5. **Informar** de los resultados con la fuente, la fecha y las limitaciones, y publicar el código para que el informe se pueda regenerar cada año.
+:::
+
+## Ejercicios graduados
+
+**Básico.** Busca tu ORCID (o el de una investigadora de tu área) y comprueba con el laboratorio que su dígito de control es válido. ¿Qué datos tiene públicos el perfil?
+
+::: {.webex-solution boton="Ver solución"}
+El perfil puede tener datos públicos, limitados o privados. Revisa si incluye la afiliación con identificador (ROR), las publicaciones vinculadas automáticamente desde Crossref y los financiadores. Cuanto más completo, menos dependen los demás de desambiguar tu nombre.
+:::
+
+**Intermedio.** Con `metadatos.csv`, calcula la completitud media por año. ¿Mejora con el tiempo?
+
+::: {.webex-solution boton="Ver solución"}
+`tapply(rowMeans(m[elementos]), m$anio, mean)`. En estos datos simulados no hay tendencia (no se simuló ninguna), lo que recuerda que una diferencia entre años con 20 registros por año puede ser pura variación aleatoria.
+:::
+
+**Avanzado.** Consulta la API de OpenAlex para tu institución (`https://api.openalex.org/works?filter=authorships.institutions.ror:…&group_by=publication_year`) y compara el recuento de 2024 con el de tu repositorio institucional.
+
+::: {.webex-solution boton="Ver solución"}
+`group_by` devuelve el número de trabajos por año sin descargarlos. Las diferencias con el repositorio suelen deberse a tipos de documento (OpenAlex incluye capítulos, preprints y conjuntos de datos), a afiliaciones no reconocidas y a publicaciones sin DOI. Documenta cuáles predominan.
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c15-pid titulo="¿Qué identificador usarías?" categorias="DOI|ORCID|ROR"}
+- Identificar a una investigadora con un nombre muy común → ORCID
+- Citar un conjunto de datos depositado en Zenodo → DOI
+- Contar las publicaciones de una universidad sin depender de cómo se escribe su nombre → ROR
+- Enlazar un artículo desde una bibliografía de forma estable → DOI
+- Vincular automáticamente tus publicaciones a tu perfil → ORCID
+:::
+
+::: {.ordenar #ia-c15-flujo titulo="Ordena un estudio con datos abiertos"}
+1. Identificar las entidades por sus PID
+2. Descargar los datos con fecha y huella
+3. Normalizar y deduplicar los identificadores
+4. Medir la cobertura y la calidad de los metadatos
+5. Analizar e informar de las limitaciones
+:::
+
+## Reto evaluable {#reto-c15}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 15 · Auditoría de metadatos
+1. Elige una revista de tu área y descarga de la API de Crossref los metadatos de sus artículos de un año.
+2. Calcula el porcentaje de registros con resumen, ORCID, ROR o afiliación, financiador, licencia y referencias.
+3. Compárala con otra revista (por ejemplo, una diamante y una de gran editorial).
+4. Discute cómo afectarían esos huecos a un estudio bibliométrico y qué podría hacer la revista para mejorar.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. El identificador persistente de las personas investigadoras es {{< mcq "DOI" "*ORCID" "ROR" >}}
+2. El de las organizaciones de investigación es {{< fitb "ROR" ignorecase=true >}}
+3. Los DOI distinguen entre mayúsculas y minúsculas. {{< torf false >}}
+4. El último carácter de un ORCID puede ser un número o la letra {{< fitb "X" ignorecase=true >}}
+5. Un ORCID con dígito de control válido demuestra que pertenece a quien lo usa. {{< torf false >}}
+6. La licencia de los datos de OpenAlex es {{< mcq "CC BY-NC" "*CC0" "comercial" >}}
+7. La declaración de 2024 que pide información de investigación abierta por defecto es la Declaración de {{< fitb "Barcelona" ignorecase=true >}}
+8. ¿Por qué importa la completitud de los metadatos para la metaciencia?
+
+{{< longmcq "Porque los metadatos completos mejoran la calidad científica de los artículos" "*Porque los huecos (referencias, ORCID, ROR) sesgan los recuentos y obligan a desambiguar por nombres" "Porque solo se pueden citar artículos con metadatos completos" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- El DOI identifica objetos; ROR, organizaciones.
+- *Research Organization Registry*.
+- Por eso se normalizan a minúsculas para comparar.
+- La X vale 10 en el algoritmo MOD 11-2.
+- Solo detecta errores de tecleo.
+- Dominio público.
+- Firmada en abril de 2024.
+- La calidad de los datos condiciona los resultados.
+:::
