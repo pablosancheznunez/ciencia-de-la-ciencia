@@ -1,0 +1,273 @@
+---
+engine: markdown
+---
+
+# Capítulo 18. Carreras científicas y movilidad {#sec-cap18}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Reconstruir trayectorias científicas a partir de datos bibliográficos y sus limitaciones.
+- Describir los cambios en la duración de las carreras y el aumento de la fuerza de trabajo temporal.
+- Analizar la movilidad internacional y su relación con el impacto, evitando conclusiones causales sin fundamento.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Carrera científica](92-glosario.qmd#gl-carrera) · [Cohorte](92-glosario.qmd#gl-cohorte) · [Edad académica](92-glosario.qmd#gl-edad-academica) · [Movilidad científica](92-glosario.qmd#gl-movilidad) · [Sesgo de supervivencia](92-glosario.qmd#gl-supervivencia-sesgo)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Milojević, S.; Radicchi, F.; Walsh, J. P. (2018). [Changing demographics of scientific careers: The rise of the temporary workforce](https://doi.org/10.1073/pnas.1800478115). *Proceedings of the National Academy of Sciences*, 115(50), 12616-12623.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @sugimoto2017mov — Los investigadores que se mueven entre países tienen más impacto que los que no, aunque la relación no es necesariamente causal.
+
+## 1. Las carreras vistas desde las publicaciones
+
+Las bases bibliográficas permiten seguir a millones de investigadores a lo largo del tiempo: la **edad académica** se mide desde la primera publicación, y el final aparente de la carrera, por la última. Así se han estudiado la duración de las carreras, la productividad a lo largo del tiempo, la movilidad entre instituciones y países o el abandono.
+
+| Lo que permiten los datos bibliográficos | Lo que no permiten |
+|---|---|
+| Fechas de primera y última publicación | Saber si alguien dejó la investigación o pasó a un trabajo sin publicaciones |
+| Cambios de afiliación | Contratos, salarios o condiciones laborales |
+| Colaboradores y temas | Motivos de una decisión de carrera |
+| Producción e impacto por periodo | Contribuciones que no son publicaciones (docencia, gestión, transferencia) |
+
+: Qué permiten y qué no los datos bibliográficos sobre carreras {#tbl-c18-datos}
+
+Además, todo depende de una buena **desambiguación de autores** (capítulo 15): si dos personas con el mismo nombre se fusionan, aparece una carrera falsa muy larga y productiva; si una persona se divide en dos, parecen dos carreras cortas.
+
+## 2. El aumento de las carreras cortas
+
+@milojevic2018 siguieron cohortes de investigadores en tres campos durante décadas y encontraron que la proporción de quienes publican durante muy pocos años ha aumentado mucho: una parte creciente de la ciencia la produce una **fuerza de trabajo temporal** (doctorandos y posdoctorales que después salen de la investigación), mientras que la proporción de carreras largas disminuye.
+
+`datos/carreras.csv` contiene 800 trayectorias **simuladas** con el año de la primera y la última publicación, si la persona tuvo movilidad internacional, el número de publicaciones y un impacto normalizado (1 = media del campo).
+
+```{webr}
+#| autorun: true
+c <- read.csv("datos/carreras.csv")
+c$duracion <- c$ultima_pub - c$primera_pub
+head(c, 4)
+# Solo cohortes con al menos 10 años de observación posible
+cc <- c[c$primera_pub <= 2014, ]
+cohorte <- cut(cc$primera_pub, c(1989, 1999, 2007, 2014), labels = c("1990-1999", "2000-2007", "2008-2014"))
+round(100 * tapply(cc$duracion <= 5, cohorte, mean), 1)    # % de carreras de 5 años o menos
+```
+
+Restringir a cohortes que podemos observar al menos diez años evita confundir «carrera corta» con «carrera que acaba de empezar» (un problema de **censura**, como en el capítulo 14 de *Estadística para la investigación*).
+
+### Ejercicio 18.1 {.unnumbered}
+
+Calcula la duración media de las carreras de la cohorte 1990-1999.
+
+```{webr}
+#| exercise: c18_dur
+#| setup: true
+c <- read.csv("datos/carreras.csv")
+c$duracion <- c$ultima_pub - c$primera_pub
+```
+
+```{webr}
+#| exercise: c18_dur
+mean(c$duracion[c$primera_pub >= 1990 & c$primera_pub <= ______])
+```
+
+::: {.hint exercise="c18_dur"}
+La cohorte termina en `1999`.
+:::
+
+::: {.solution exercise="c18_dur"}
+```r
+mean(c$duracion[c$primera_pub >= 1990 & c$primera_pub <= 1999])
+```
+Una media alta, porque esta cohorte combina pocas carreras cortas con muchas que llegan hasta hoy. Las cohortes recientes no pueden tener carreras tan largas todavía: compara siempre a igual tiempo de observación.
+:::
+
+```{webr}
+#| exercise: c18_dur
+#| check: true
+ref <- mean(c$duracion[c$primera_pub >= 1990 & c$primera_pub <= 1999])
+if (isTRUE(all.equal(as.numeric(.result), ref))) list(correct = TRUE, message = "Correcto.") else
+  list(correct = FALSE, message = "La cohorte va de 1990 a 1999.")
+```
+
+## 3. Movilidad e impacto
+
+@sugimoto2017mov analizaron millones de trayectorias y encontraron que los investigadores con movilidad internacional tienen más impacto que los que no se mueven. Pero la movilidad no es aleatoria: suelen moverse quienes ya tienen más recursos, redes o productividad (**selección**), y quienes se quedan en la investigación son los que tuvieron éxito (**sesgo de supervivencia**).
+
+```{webr}
+#| autorun: true
+round(tapply(c$impacto_normalizado, c$movil, median), 2)
+round(100 * tapply(c$duracion <= 5, c$movil, mean), 1)    # carreras cortas según movilidad
+```
+
+Los móviles tienen más impacto mediano, pero también muchas menos carreras cortas: comparan dos poblaciones distintas. Un análisis más justo compararía a personas con la misma duración de carrera y producción previa a la movilidad (emparejamiento) o seguiría a las mismas personas antes y después de moverse.
+
+### Ejercicio 18.2 {.unnumbered}
+
+Compara el impacto mediano según la movilidad solo para carreras de más de 10 años.
+
+```{webr}
+#| exercise: c18_mov
+#| setup: true
+c <- read.csv("datos/carreras.csv")
+c$duracion <- c$ultima_pub - c$primera_pub
+```
+
+```{webr}
+#| exercise: c18_mov
+largas <- c[c$duracion > ______, ]
+tapply(largas$impacto_normalizado, largas$movil, median)
+```
+
+::: {.hint exercise="c18_mov"}
+El umbral es `10` años.
+:::
+
+::: {.solution exercise="c18_mov"}
+```r
+largas <- c[c$duracion > 10, ]
+tapply(largas$impacto_normalizado, largas$movil, median)
+```
+La diferencia se mantiene en carreras comparables, pero sigue sin probar que moverse cause más impacto: podría reflejar quién decide moverse.
+:::
+
+```{webr}
+#| exercise: c18_mov
+#| check: true
+l <- c[c$duracion > 10, ]; ref <- tapply(l$impacto_normalizado, l$movil, median)
+if (isTRUE(all.equal(as.numeric(.result), as.numeric(ref)))) list(correct = TRUE, message = "Correcto.") else
+  list(correct = FALSE, message = "Usa duracion > 10.")
+```
+
+## Laboratorio: el sesgo de supervivencia {#lab-c18-supervivencia}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · cálculo en tu navegador
+:::
+
+Imagina que la movilidad **no** tiene ningún efecto sobre el impacto, pero que quienes tienen más impacto inicial tienen más probabilidades de seguir en la investigación y de moverse. Observa la diferencia que aparece si solo miras a quienes siguen.
+
+```{ojs}
+//| echo: false
+rango = window.Lab.rango
+viewof sel18 = rango("Cuánto depende la movilidad del impacto inicial", [0, 2], {step: 0.1, value: 1, formato: x => x.toFixed(1).replace(".", ",")})
+viewof sup18 = rango("Cuánto depende seguir en la investigación del impacto inicial", [0, 2], {step: 0.1, value: 1, formato: x => x.toFixed(1).replace(".", ",")})
+```
+
+```{ojs}
+//| echo: false
+{
+  let x = 11; const u = () => (x = (x * 16807) % 2147483647) / 2147483647, g = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+  const P = Array.from({length: 4000}, () => { const z = g(); return {z, movil: u() < 1 / (1 + Math.exp(-(sel18 * z - 0.5))), sigue: u() < 1 / (1 + Math.exp(-(sup18 * z)))}; });
+  const med = xs => { const s = xs.map(p => p.z).sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+  const todos = [P.filter(p => p.movil), P.filter(p => !p.movil)], quedan = [P.filter(p => p.movil && p.sigue), P.filter(p => !p.movil && p.sigue)];
+  const f = v => v.toFixed(2).replace(".", ",");
+  const dt = med(todos[0]) - med(todos[1]), dq = med(quedan[0]) - med(quedan[1]);
+  const d = html`<div role="status"></div>`;
+  d.innerHTML = `<p>Diferencia de impacto mediano (móviles − no móviles), sin ningún efecto real de la movilidad:</p><ul><li>Toda la población: <strong>${f(dt)}</strong></li><li>Solo quienes siguen en la investigación: <strong>${f(dq)}</strong></li></ul>
+    <p class="${Math.abs(dq) < 0.1 ? "lab-bien" : "lab-mal"}">${Math.abs(dq) < 0.1 ? "Sin selección, no aparece diferencia." : "La diferencia aparece solo por quién se mueve y quién sigue: no es un efecto de la movilidad."}</p>`;
+  return d;
+}
+```
+:::
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## ¿Qué fue de los doctores de una universidad?
+Una oficina de doctorado quiere saber cuántos de sus doctores de 2010-2015 siguen investigando.
+
+1. **Fuentes**: lista de tesis defendidas (nombre, año, programa) y búsqueda de sus publicaciones en OpenAlex y ORCID.
+2. **Desambiguación**: emparejamiento por nombre, afiliación en el año de la tesis y temas; revisión manual de los dudosos.
+3. **Indicador**: porcentaje con publicaciones cinco y diez años después de la tesis, por programa.
+4. **Limitación**: no publicar no significa abandonar la carrera (puede ser trabajo en la industria o en la Administración), así que se completa con una encuesta a una muestra.
+5. **Uso**: el informe se usa para mejorar la orientación profesional, no para clasificar programas.
+:::
+
+## Ejercicios graduados
+
+**Básico.** Busca tu perfil (o el de una investigadora de tu área) en OpenAlex y anota la primera y la última publicación, y las afiliaciones. ¿Refleja bien la trayectoria?
+
+::: {.webex-solution boton="Ver solución"}
+Comprueba si hay publicaciones de otra persona con el mismo nombre o publicaciones tuyas en otro perfil. ORCID ayuda a corregir estos errores.
+:::
+
+**Intermedio.** Con `carreras.csv`, calcula el porcentaje de carreras cortas por cohorte incluyendo las cohortes posteriores a 2014. ¿Qué problema aparece?
+
+::: {.webex-solution boton="Ver solución"}
+Las cohortes recientes parecen tener muchas carreras cortas simplemente porque no ha pasado tiempo suficiente. Es censura: hay que comparar con el mismo tiempo de observación o usar métodos de supervivencia.
+:::
+
+**Avanzado.** Diseña un estudio que estime el efecto de una estancia internacional en el impacto, con un grupo de comparación adecuado.
+
+::: {.webex-solution boton="Ver solución"}
+Compara a investigadores que hicieron la estancia con otros parecidos antes de la estancia (mismo campo, cohorte, producción e impacto previos) y analiza el cambio antes y después (diferencias en diferencias). Mejor aún, aprovecha una convocatoria con puntuación de corte (regresión discontinua).
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c18-sesgo titulo="¿Qué problema afecta a la conclusión?" categorias="Selección|Censura|Desambiguación"}
+- Las cohortes recientes parecen tener carreras más cortas → Censura
+- Los investigadores móviles ya eran más productivos antes de moverse → Selección
+- Dos personas con el mismo nombre aparecen como una sola carrera muy larga → Desambiguación
+- Quienes siguen en la academia tuvieron más éxito inicial → Selección
+:::
+
+::: {.ordenar #ia-c18-pasos titulo="Ordena un estudio de trayectorias"}
+1. Definir la población y las cohortes
+2. Reunir las publicaciones y desambiguar a los autores
+3. Calcular la edad académica y los indicadores de carrera
+4. Comparar cohortes con el mismo tiempo de observación
+5. Interpretar teniendo en cuenta selección y supervivencia
+:::
+
+## Reto evaluable {#reto-c18}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 18 · Trayectorias en tu campo
+1. Elige una población (doctores de un programa, autores de una revista en un periodo).
+2. Reconstruye sus trayectorias con OpenAlex u ORCID y documenta la desambiguación.
+3. Calcula la duración de las carreras y la movilidad por cohortes comparables.
+4. Discute los resultados teniendo en cuenta la censura, la selección y la supervivencia.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. El tiempo transcurrido desde la primera publicación es la edad {{< fitb "académica" "academica" ignorecase=true >}}
+2. Según Milojević y colaboradores, la proporción de carreras muy cortas {{< mcq "ha disminuido" "*ha aumentado" "no ha cambiado" >}}
+3. Dejar de publicar demuestra que una persona abandonó la investigación. {{< torf false >}}
+4. Comparar la duración de carreras de cohortes recientes y antiguas sin igualar el tiempo de observación produce un problema de {{< mcq "selección" "*censura" "desambiguación" >}}
+5. Que los móviles tengan más impacto demuestra que moverse causa más impacto. {{< torf false >}}
+6. Fijarse solo en quienes siguen en la investigación produce un sesgo de {{< fitb "supervivencia" ignorecase=true >}}
+7. Fusionar a dos autores con el mismo nombre crea una carrera falsa. {{< torf true >}}
+8. ¿Qué diseño se acerca más a estimar el efecto de la movilidad?
+
+{{< longmcq "Comparar el impacto medio de móviles y no móviles" "*Comparar a personas parecidas antes de moverse y seguirlas antes y después" "Preguntar a los móviles si creen que les ayudó" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- Se mide desde la primera publicación.
+- La fuerza de trabajo temporal.
+- Puede haber cambiado a un trabajo sin publicaciones.
+- Las carreras recientes aún no han terminado.
+- Puede ser selección.
+- Solo ves a los que tuvieron éxito.
+- Por eso importa la desambiguación.
+- Emparejamiento y diferencias en diferencias.
+:::

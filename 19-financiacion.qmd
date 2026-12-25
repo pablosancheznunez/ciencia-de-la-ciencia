@@ -1,0 +1,285 @@
+---
+engine: markdown
+---
+
+# Capítulo 19. La ciencia de la financiación {#sec-cap19}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Analizar la relación entre financiación y resultados científicos, incluidos los rendimientos decrecientes.
+- Evaluar la fiabilidad de la revisión por pares de propuestas a partir del acuerdo entre evaluadores.
+- Conocer las alternativas que se están ensayando, como las loterías parciales, y cómo estudiarlas.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Rendimientos decrecientes](92-glosario.qmd#gl-rendimientos) · [Acuerdo entre evaluadores](92-glosario.qmd#gl-acuerdo) · [Lotería parcial](92-glosario.qmd#gl-loteria) · [Tasa de éxito](92-glosario.qmd#gl-tasa-exito) · [Efecto Mateo](92-glosario.qmd#gl-mateo)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Pier, E. L. *et al.* (2018). [Low agreement among reviewers evaluating the same NIH grant applications](https://doi.org/10.1073/pnas.1714379115). *Proceedings of the National Academy of Sciences*, 115(12), 2952-2957.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @fortin2013 — El impacto científico crece menos que proporcionalmente con la financiación de cada investigador.
+- @fang2016 — La propuesta de sortear la financiación entre las propuestas que superan un umbral de calidad.
+
+## 1. ¿Más dinero, mejor ciencia?
+
+La financiación competitiva por proyectos se ha convertido en el mecanismo principal de distribución de recursos para la investigación. Pero ¿cómo se relacionan el dinero y los resultados? @fortin2013 analizaron la financiación de investigadores en Canadá y encontraron **rendimientos decrecientes**: los resultados crecen con la financiación, pero menos que proporcionalmente. Repartir la misma cantidad entre más investigadores podría producir más resultados en conjunto.
+
+`datos/proyectos.csv` contiene 300 proyectos **simulados** con su financiación (en miles de euros), el número de publicaciones y un impacto normalizado.
+
+```{webr}
+#| autorun: true
+f <- read.csv("datos/proyectos.csv")
+m <- lm(log(publicaciones + 1) ~ log(financiacion_keur), data = f)
+round(coef(m), 2)
+```
+
+En una regresión log-log, el coeficiente es una **elasticidad**: si la financiación se multiplica por 2, las publicaciones se multiplican por 2^0,43 ≈ 1,35. Duplicar el dinero no duplica los resultados.
+
+```{webr}
+#| autorun: true
+f$pubs_por_100k <- 100 * f$publicaciones / f$financiacion_keur
+cuartil <- cut(f$financiacion_keur, quantile(f$financiacion_keur, 0:4 / 4), include.lowest = TRUE,
+               labels = c("Q1 (menos)", "Q2", "Q3", "Q4 (más)"))
+round(tapply(f$pubs_por_100k, cuartil, median), 1)
+plot(log(f$financiacion_keur), log(f$publicaciones + 1), pch = 19, col = "#2a78d680",
+     xlab = "log(financiación, miles de euros)", ylab = "log(publicaciones + 1)")
+abline(m, col = "#eb6834", lwd = 2)
+```
+
+::: {.callout-warning}
+## Contar publicaciones no basta
+Las publicaciones son un resultado parcial: los proyectos grandes pueden financiar infraestructuras, datos o formación que no aparecen en los recuentos, y su escala puede ser necesaria para ciertas preguntas. Las elasticidades también dependen del campo. Los rendimientos decrecientes son un argumento para pensar la distribución, no para concluir que toda la ciencia grande es ineficiente.
+:::
+
+### Ejercicio 19.1 {.unnumbered}
+
+Usa la elasticidad para calcular por cuánto se multiplican las publicaciones si la financiación se multiplica por 4.
+
+```{webr}
+#| exercise: c19_elast
+#| setup: true
+f <- read.csv("datos/proyectos.csv")
+b <- coef(lm(log(publicaciones + 1) ~ log(financiacion_keur), data = f))[2]
+```
+
+```{webr}
+#| exercise: c19_elast
+4^______
+```
+
+::: {.hint exercise="c19_elast"}
+La elasticidad está guardada en el objeto `b`.
+:::
+
+::: {.solution exercise="c19_elast"}
+```r
+4^b
+```
+≈ 1,8: cuatro veces más dinero produce algo menos del doble de publicaciones.
+:::
+
+```{webr}
+#| exercise: c19_elast
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), as.numeric(4^b)))) list(correct = TRUE, message = "Correcto: ≈ 1,8.") else
+  list(correct = FALSE, message = "Eleva 4 a la elasticidad b.")
+```
+
+## 2. ¿Están de acuerdo los evaluadores?
+
+Si la evaluación por pares de propuestas fuera muy fiable, distintos evaluadores darían notas parecidas a una misma propuesta. @pier2018 pidieron a varios evaluadores experimentados que puntuaran las mismas propuestas reales del NIH y encontraron un acuerdo prácticamente nulo: dos evaluadores del mismo proyecto coincidían tan poco como dos evaluadores de proyectos distintos.
+
+`datos/evaluaciones.csv` contiene las notas (1-9) de tres evaluadores **simulados** a 60 propuestas:
+
+```{webr}
+#| autorun: true
+e <- read.csv("datos/evaluaciones.csv")
+round(cor(e[, 2:4]), 2)
+```
+
+Correlaciones de 0,2 indican un acuerdo bajo. ¿Qué significa en la práctica? Si se financian las 12 mejores propuestas (tasa de éxito del 20 %), ¿cuántas coinciden según cada evaluador?
+
+```{webr}
+#| autorun: true
+mejores <- function(x, k = 12) rank(-x, ties.method = "first") <= k
+sum(mejores(e$revisor1) & mejores(e$revisor2))
+```
+
+Solo coinciden 2 de 12: con otro evaluador, la mayoría de los proyectos financiados habrían sido otros. Las decisiones cerca del umbral de financiación dependen mucho del azar de quién evalúa.
+
+### Ejercicio 19.2 {.unnumbered}
+
+Calcula la nota media de los tres evaluadores para cada propuesta y cuántas de las 12 mejores según la media estaban entre las 12 mejores del revisor 1.
+
+```{webr}
+#| exercise: c19_media
+#| setup: true
+e <- read.csv("datos/evaluaciones.csv")
+mejores <- function(x, k = 12) rank(-x, ties.method = "first") <= k
+```
+
+```{webr}
+#| exercise: c19_media
+media <- ______(e[, 2:4])
+sum(mejores(media) & mejores(e$revisor1))
+```
+
+::: {.hint exercise="c19_media"}
+La función que calcula la media de cada fila es `rowMeans()`.
+:::
+
+::: {.solution exercise="c19_media"}
+```r
+media <- rowMeans(e[, 2:4])
+sum(mejores(media) & mejores(e$revisor1))
+```
+Promediar varios evaluadores mejora la fiabilidad, pero con un acuerdo tan bajo la clasificación final sigue siendo muy sensible a la composición del panel.
+:::
+
+```{webr}
+#| exercise: c19_media
+#| check: true
+ref <- sum(mejores(rowMeans(e[, 2:4])) & mejores(e$revisor1))
+if (identical(as.integer(.result), as.integer(ref))) list(correct = TRUE, message = "Correcto.") else
+  list(correct = FALSE, message = "Usa rowMeans().")
+```
+
+## Laboratorio: ¿cuánto azar hay en la financiación? {#lab-c19-azar}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · cálculo en tu navegador
+:::
+
+Simula 200 propuestas con una calidad real y la nota de un panel que la mide con error. Cambia la fiabilidad del panel y la tasa de éxito, y mira qué proporción de las propuestas financiadas estarían también entre las mejores según su calidad real.
+
+```{ojs}
+//| echo: false
+rango = window.Lab.rango
+viewof fiab19 = rango("Correlación entre la nota y la calidad real", [0.1, 0.95], {step: 0.05, value: 0.5, formato: x => x.toFixed(2).replace(".", ",")})
+viewof tasa19 = rango("Tasa de éxito (%)", [5, 50], {value: 20})
+```
+
+```{ojs}
+//| echo: false
+{
+  let x = 5; const u = () => (x = (x * 16807) % 2147483647) / 2147483647, g = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+  const N = 200, k = Math.round(N * tasa19 / 100), e = Math.sqrt(1 / (fiab19 * fiab19) - 1);
+  const P = Array.from({length: N}, (_, i) => { const q = g(); return {i, q, nota: q + e * g()}; });
+  const topQ = new Set(P.slice().sort((a, b) => b.q - a.q).slice(0, k).map(p => p.i));
+  const fin = P.slice().sort((a, b) => b.nota - a.nota).slice(0, k), acierto = fin.filter(p => topQ.has(p.i)).length;
+  const d = html`<div role="status"></div>`;
+  d.innerHTML = `<p>Se financian <strong>${k}</strong> propuestas; <strong>${acierto}</strong> (${Math.round(100 * acierto / k)} %) están también entre las ${k} mejores según su calidad real.</p>
+    <p class="${acierto / k > 0.75 ? "lab-bien" : acierto / k > 0.5 ? "lab-medio" : "lab-mal"}">${acierto / k > 0.75 ? "El panel separa bien las mejores propuestas." : acierto / k > 0.5 ? "El panel distingue en parte, pero el azar pesa mucho cerca del umbral." : "Con esta fiabilidad, la selección se parece mucho a un sorteo entre las buenas."}</p>`;
+  return d;
+}
+```
+:::
+
+## 3. Alternativas: la lotería parcial
+
+Si cerca del umbral la evaluación no distingue bien, @fang2016 propusieron una **lotería modificada**: los evaluadores descartan las propuestas que no alcanzan un nivel de calidad, se financian directamente las excepcionales y el resto se sortea. Sus defensores argumentan que reduce sesgos y el tiempo de evaluación, y que hace explícito el azar que ya existe. Varias agencias la han ensayado, como el Swiss National Science Foundation, la British Academy o el Health Research Council de Nueva Zelanda.
+
+Estas reformas son, además, una oportunidad para la investigación sobre la investigación: un sorteo entre propuestas parecidas crea un **experimento natural** que permite estimar el efecto causal de recibir financiación, comparando a quienes ganaron el sorteo con quienes no.
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## El efecto de una ayuda posdoctoral
+Una agencia quiere saber si su programa de ayudas posdoctorales mejora las carreras.
+
+1. **Problema**: los beneficiarios ya eran mejores candidatos; compararlos con los no beneficiarios confunde selección y efecto.
+2. **Diseño**: regresión discontinua alrededor de la nota de corte. Los candidatos justo por encima y justo por debajo son muy parecidos.
+3. **Datos**: notas de evaluación de cinco convocatorias, trayectorias en OpenAlex y ORCID, permanencia en la investigación a los cinco años.
+4. **Resultado**: la ayuda aumenta la probabilidad de seguir investigando; el efecto sobre las citas es pequeño e incierto.
+5. **Transparencia**: protocolo preregistrado y datos anonimizados para otros investigadores.
+:::
+
+## Ejercicios graduados
+
+**Básico.** Busca la tasa de éxito de una convocatoria de tu área (por ejemplo, de la Agencia Estatal de Investigación o del ERC) y calcula cuántas propuestas se presentan por cada una financiada.
+
+::: {.webex-solution boton="Ver solución"}
+Con una tasa del 15 %, se presentan unas 6,7 propuestas por cada financiada. Multiplica por las horas de preparación de una propuesta para estimar el coste total del sistema en tiempo de investigación.
+:::
+
+**Intermedio.** Con `evaluaciones.csv`, calcula cuántas de las 12 mejores coinciden entre los revisores 2 y 3. ¿Cambia la conclusión?
+
+::: {.webex-solution boton="Ver solución"}
+`sum(mejores(e$revisor2) & mejores(e$revisor3))`. Con correlaciones parecidas, la coincidencia será también baja: la conclusión no depende de qué pareja se elija.
+:::
+
+**Avanzado.** Diseña un estudio para evaluar una lotería parcial en una convocatoria de tu universidad.
+
+::: {.webex-solution boton="Ver solución"}
+Define la población elegible (propuestas que superan el umbral), el sorteo con registro público, los resultados a medir (publicaciones, colaboraciones, permanencia, satisfacción) y el seguimiento a tres y cinco años. Preregistra el análisis y prevé el tamaño necesario.
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c19-concepto titulo="¿Qué concepto describe la situación?" categorias="Rendimientos decrecientes|Bajo acuerdo entre evaluadores|Efecto Mateo"}
+- Duplicar la financiación de un grupo aumenta sus publicaciones solo un 35 % → Rendimientos decrecientes
+- Dos paneles distintos financiarían proyectos muy diferentes → Bajo acuerdo entre evaluadores
+- Quien ya tiene financiación tiene más probabilidades de conseguir más → Efecto Mateo
+- Las notas de tres evaluadores a una propuesta difieren mucho → Bajo acuerdo entre evaluadores
+:::
+
+::: {.ordenar #ia-c19-loteria titulo="Ordena una lotería parcial"}
+1. Evaluar las propuestas con revisión por pares
+2. Descartar las que no alcanzan el umbral de calidad
+3. Financiar directamente las excepcionales
+4. Sortear el resto de los fondos entre las propuestas elegibles
+5. Publicar el procedimiento y evaluar sus efectos
+:::
+
+## Reto evaluable {#reto-c19}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 19 · Analizar una convocatoria
+1. Reúne datos públicos de una convocatoria (propuestas, tasa de éxito, importes, resultados).
+2. Analiza la distribución de la financiación entre instituciones o investigadores.
+3. Estima la relación entre financiación y resultados con datos públicos, discutiendo sus límites.
+4. Propón una mejora del procedimiento y cómo evaluarías su efecto.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. Que los resultados crezcan menos que proporcionalmente con la financiación se llama rendimientos {{< fitb "decrecientes" ignorecase=true >}}
+2. En una regresión log-log, el coeficiente se interpreta como una {{< mcq "probabilidad" "*elasticidad" "correlación" >}}
+3. Pier y colaboradores encontraron un acuerdo alto entre evaluadores de propuestas del NIH. {{< torf false >}}
+4. Con un acuerdo bajo entre evaluadores, las decisiones cerca del umbral dependen mucho del azar. {{< torf true >}}
+5. La propuesta de sortear la financiación entre las propuestas elegibles es una lotería {{< fitb "parcial" "modificada" ignorecase=true >}}
+6. Comparar a beneficiarios y no beneficiarios de una ayuda estima su efecto causal sin sesgos. {{< torf false >}}
+7. Un sorteo entre propuestas parecidas crea un experimento {{< mcq "de laboratorio" "*natural" "simulado" >}}
+8. ¿Por qué los rendimientos decrecientes no implican que toda la ciencia grande sea ineficiente?
+
+{{< longmcq "Porque las publicaciones son la única medida válida" "*Porque los proyectos grandes producen resultados que los recuentos no captan y algunas preguntas exigen escala" "Porque los datos son simulados" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- Fortin y Currie.
+- Cambio porcentual por cambio porcentual.
+- Prácticamente nulo.
+- Cerca del umbral, las notas no distinguen bien.
+- Fang y Casadevall.
+- Los beneficiarios ya eran distintos.
+- La asignación es aleatoria.
+- Infraestructuras, datos, formación.
+:::

@@ -65,6 +65,10 @@ book:
     - 14-ia-investigacion.qmd
     - 15-identificadores.qmd
     - 16-altmetria.qmd
+    - 17-genero.qmd
+    - 18-carreras.qmd
+    - 19-financiacion.qmd
+    - 20-replicacion.qmd
   appendices:
   - 94-laboratorio.qmd
   - 91-guia-docente.qmd

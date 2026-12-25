@@ -1,0 +1,293 @@
+---
+engine: markdown
+---
+
+# Capítulo 20. Diseñar y evaluar estudios de replicación {#sec-cap20}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Distinguir tipos de replicación (directa, conceptual) y decidir qué estudio merece replicarse.
+- Planificar una replicación convincente: protocolo, tamaño muestral y preregistro.
+- Evaluar si una replicación ha tenido éxito con varios criterios y entender por qué dan respuestas distintas.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Replicación directa](92-glosario.qmd#gl-replicacion-directa) · [Replicación conceptual](92-glosario.qmd#gl-replicacion-conceptual) · [Informe registrado](92-glosario.qmd#gl-informe-registrado) · [Pequeños telescopios](92-glosario.qmd#gl-telescopios) · [Criterio de éxito](92-glosario.qmd#gl-criterio-exito)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Brandt, M. J. *et al.* (2014). [The replication recipe: What makes for a convincing replication?](https://doi.org/10.1016/j.jesp.2013.10.005) *Journal of Experimental Social Psychology*, 50, 217-224.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @simonsohn2015 — Cómo juzgar una replicación fallida: el enfoque de los «pequeños telescopios».
+- @opensciencecollabora2015 — La gran replicación de cien estudios de psicología (capítulo 3).
+
+## 1. Replicar: el núcleo de la autocorrección
+
+El capítulo 3 mostró que muchas replicaciones a gran escala obtienen efectos menores que los originales. Hacer replicaciones es una de las contribuciones más útiles de la investigación sobre la investigación, y cada vez más revistas las publican, a menudo como **informes registrados** (capítulo 5), en los que el protocolo se evalúa antes de recoger los datos.
+
+| Tipo | Qué cambia respecto del original | Pregunta |
+|---|---|---|
+| **Replicación directa** (o cercana) | Lo menos posible: mismos materiales y procedimiento, otra muestra | ¿Se repite el resultado? |
+| **Replicación conceptual** | La operacionalización (otras medidas o manipulaciones) | ¿Se generaliza la idea? |
+| **Reproducción computacional** | Nada: mismos datos y código | ¿Se obtienen los mismos números? |
+
+: Tipos de replicación {#tbl-c20-tipos}
+
+¿Qué replicar? Estudios **influyentes** (muy citados, que sustentan políticas o prácticas), con **evidencia débil** (muestras pequeñas, valores *p* justo por debajo de 0,05) o con resultados sorprendentes.
+
+## 2. La receta de una replicación convincente
+
+@brandt2014 proponen una lista de ingredientes:
+
+1. Definir con precisión el **efecto** que se replica y por qué.
+2. Seguir el **método** original tan fielmente como sea posible, contactando con los autores originales para obtener materiales.
+3. Tener **mucha potencia**: muestras bastante mayores que las originales, porque el efecto original probablemente está sobrestimado.
+4. Hacer la replicación **transparente**: preregistro, materiales, datos y código abiertos.
+5. Evaluar el resultado con criterios definidos **antes** de ver los datos.
+
+```{dot}
+//| label: fig-c20-receta
+//| fig-cap: "El flujo de una replicación como informe registrado."
+//| fig-alt: "Flujo: elegir el estudio, contactar con los autores originales, escribir el protocolo con el cálculo de potencia y los criterios de éxito, revisión del protocolo por la revista (aceptación en principio), recogida y análisis de los datos, y publicación sea cual sea el resultado."
+digraph {
+  bgcolor="white"; pad=0.2; rankdir=LR;
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#1a4d8f", fontname="Helvetica", fontsize=10];
+  edge [color="#45433f"];
+  a [label="Elegir\nel estudio"]; b [label="Contactar con\nlos autores"]; c [label="Protocolo:\npotencia y criterios"]; d [label="Revisión del\nprotocolo", fillcolor="#fff7e0"]; e [label="Datos y\nanálisis"]; f [label="Publicación\nsea cual sea\nel resultado", fillcolor="#eaf6ef"];
+  a -> b -> c -> d -> e -> f;
+}
+```
+
+## 3. ¿Ha tenido éxito? Varios criterios
+
+`datos/replicaciones.csv` contiene 20 pares **simulados** de estudios originales y réplicas, con la diferencia de medias estandarizada (*d*) y el tamaño de cada grupo. Las réplicas tienen 2,5 veces más participantes.
+
+```{webr}
+#| autorun: true
+r <- read.csv("datos/replicaciones.csv")
+ee <- function(d, n) sqrt(2 / n + d^2 / (4 * n))      # error típico aproximado de d
+r$ee_rep <- ee(r$d_replica, r$n_replica)
+r$sig_rep <- r$d_replica / r$ee_rep > 1.96
+r$li <- r$d_replica - 1.96 * r$ee_rep; r$ls <- r$d_replica + 1.96 * r$ee_rep
+head(r[, c("estudio", "d_original", "d_replica", "sig_rep")])
+round(c(media_original = mean(r$d_original), media_replica = mean(r$d_replica)), 2)
+```
+
+Las réplicas obtienen, de media, efectos mucho menores: es lo esperable si los originales se publicaron porque fueron significativos (sesgo de publicación, capítulo 4). Ahora, tres criterios de éxito:
+
+```{webr}
+#| autorun: true
+# 1. La réplica es significativa en la misma dirección
+c1 <- sum(r$sig_rep)
+# 2. El intervalo de la réplica contiene el efecto original
+c2 <- sum(r$d_original >= r$li & r$d_original <= r$ls)
+# 3. Pequeños telescopios: ¿descarta la réplica un efecto que el original apenas podía detectar?
+d33 <- sapply(r$n_original, function(n) uniroot(function(d) power.t.test(n = n, delta = d)$power - 1/3, c(0.01, 3))$root)
+c3 <- sum(r$ls < d33)            # la réplica descarta d33: el original no era informativo
+c(significativas = c1, contienen_original = c2, descartan_d33 = c3)
+```
+
+Los criterios no coinciden. Solo 3 réplicas son significativas; 7 intervalos contienen el efecto original (a veces porque la réplica es imprecisa, no porque confirme); y 5 réplicas descartan con claridad incluso un efecto pequeño que el estudio original apenas habría podido detectar. @simonsohn2015 propuso este último criterio: si la réplica muestra que el efecto es menor que *d₃₃* (el efecto que el original detectaba con un 33 % de potencia), el estudio original no aportaba evidencia útil.
+
+### Ejercicio 20.1 {.unnumbered}
+
+¿Cuál es la mediana del cociente entre el efecto de la réplica y el original?
+
+```{webr}
+#| exercise: c20_ratio
+#| setup: true
+r <- read.csv("datos/replicaciones.csv")
+```
+
+```{webr}
+#| exercise: c20_ratio
+median(r$d_replica / r$______)
+```
+
+::: {.hint exercise="c20_ratio"}
+Divide entre la columna del efecto original: `d_original`.
+:::
+
+::: {.solution exercise="c20_ratio"}
+```r
+median(r$d_replica / r$d_original)
+```
+≈ 0,26: la réplica típica obtiene una cuarta parte del efecto original. Por eso las réplicas deben planificarse con muestras mucho mayores.
+:::
+
+```{webr}
+#| exercise: c20_ratio
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), median(r$d_replica / r$d_original)))) list(correct = TRUE, message = "Correcto: ≈ 0,26.") else
+  list(correct = FALSE, message = "Divide entre d_original.")
+```
+
+## 4. Planificar la muestra
+
+Si el efecto original está inflado, calcular la potencia con él produce réplicas demasiado pequeñas. Alternativas: planificar para una fracción del efecto original (por ejemplo, la mitad), para el efecto mínimo de interés, o seguir la regla de Simonsohn de usar unas **2,5 veces** el tamaño original, que da una potencia del 80 % para detectar que el efecto es menor que *d₃₃*.
+
+### Ejercicio 20.2 {.unnumbered}
+
+Calcula cuántos participantes por grupo hacen falta para una potencia del 90 % si el efecto verdadero es la mitad de un original de *d* = 0,6.
+
+```{webr}
+#| exercise: c20_n
+ceiling(power.t.test(delta = ______, power = 0.9)$n)
+```
+
+::: {.hint exercise="c20_n"}
+La mitad de 0,6 es `0.3`.
+:::
+
+::: {.solution exercise="c20_n"}
+```r
+ceiling(power.t.test(delta = 0.3, power = 0.9)$n)
+```
+235 por grupo: muchas veces más que los 20-40 típicos de los estudios originales.
+:::
+
+```{webr}
+#| exercise: c20_n
+#| check: true
+if (identical(as.numeric(.result), ceiling(power.t.test(delta = 0.3, power = 0.9)$n))) list(correct = TRUE, message = "Correcto: 235 por grupo.") else
+  list(correct = FALSE, message = "Usa delta = 0.3.")
+```
+
+## Laboratorio: ¿éxito o fracaso? {#lab-c20-criterios}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · cálculo en tu navegador
+:::
+
+Introduce el resultado de un estudio original y de su réplica. El laboratorio aplica tres criterios y muestra que pueden discrepar.
+
+```{ojs}
+//| echo: false
+rango = window.Lab.rango
+viewof do20 = rango("d del original", [0.1, 1.2], {step: 0.05, value: 0.6, formato: x => x.toFixed(2).replace(".", ",")})
+viewof no20 = rango("n por grupo del original", [10, 200], {value: 30})
+viewof dr20 = rango("d de la réplica", [-0.3, 1.2], {step: 0.05, value: 0.15, formato: x => x.toFixed(2).replace(".", ",")})
+viewof nr20 = rango("n por grupo de la réplica", [10, 600], {value: 75})
+```
+
+```{ojs}
+//| echo: false
+{
+  const ee = (d, n) => Math.sqrt(2 / n + d * d / (4 * n)), er = ee(dr20, nr20), li = dr20 - 1.96 * er, ls = dr20 + 1.96 * er;
+  const phi = z => 0.5 * (1 + Math.sign(z) * Math.sqrt(1 - Math.exp(-2 * z * z / Math.PI)));
+  let d33 = 0.01; while (d33 < 3 && (1 - phi(1.96 - d33 / Math.sqrt(2 / no20))) < 1 / 3) d33 += 0.005;
+  const f = x => x.toFixed(2).replace(".", ",");
+  const c1 = dr20 / er > 1.96, c2 = do20 >= li && do20 <= ls, c3 = ls < d33;
+  const fila = (ok, t) => `<li class="${ok ? "lab-bien" : "lab-mal"}">${ok ? "✓" : "✗"} ${t}</li>`;
+  const d = html`<div role="status"></div>`;
+  d.innerHTML = `<p>IC 95 % de la réplica: <strong>${f(li)} a ${f(ls)}</strong> · d₃₃ del original: <strong>${f(d33)}</strong></p><ul style="list-style:none;padding-left:0">
+    ${fila(c1, "La réplica es significativa en la misma dirección")}
+    ${fila(c2, "El intervalo de la réplica contiene el efecto original")}
+    ${fila(!c3, c3 ? "Pequeños telescopios: la réplica descarta un efecto detectable por el original (fracaso informativo)" : "Pequeños telescopios: la réplica no descarta d₃₃")}</ul>`;
+  return d;
+}
+```
+:::
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## Replicar un estudio sobre señales de ciencia abierta
+Un equipo quiere replicar un experimento según el cual mostrar insignias de datos abiertos aumenta la confianza de los lectores en un artículo (original: *d* = 0,55, 30 participantes por grupo, *p* = 0,04).
+
+1. **Justificación**: el estudio se cita para defender las insignias; su muestra es pequeña y el *p* está cerca de 0,05.
+2. **Contacto** con los autores originales: comparten los materiales y revisan el protocolo.
+3. **Potencia**: para la mitad del efecto original con un 90 % de potencia, 235 por grupo; por la regla de Simonsohn, 75. Eligen 240.
+4. **Informe registrado**: criterios de éxito definidos antes (efecto significativo y estimación del tamaño con su IC; análisis de pequeños telescopios).
+5. **Resultado**: *d* = 0,12 (IC 95 %: −0,06 a 0,30). El efecto es mucho menor que el original y la réplica descarta *d₃₃*; se publica igualmente, como estaba previsto.
+:::
+
+## Ejercicios graduados
+
+**Básico.** Elige un estudio influyente de tu área y argumenta, con los criterios de la sección 1, si merece una replicación.
+
+::: {.webex-solution boton="Ver solución"}
+Valora su influencia (citas, uso en políticas), la solidez de la evidencia (tamaño muestral, valores *p*, preregistro) y si ya existen replicaciones. Busca en bases como la de FORRT de replicaciones en ciencias sociales.
+:::
+
+**Intermedio.** Con `replicaciones.csv`, ¿en cuántas réplicas el intervalo contiene el original **y** además la réplica es significativa?
+
+::: {.webex-solution boton="Ver solución"}
+`sum(r$sig_rep & r$d_original >= r$li & r$d_original <= r$ls)`. Pocas: las réplicas que confirman tanto la dirección como el tamaño original son raras cuando los originales están sobrestimados.
+:::
+
+**Avanzado.** Escribe el protocolo de una replicación como informe registrado: hipótesis, materiales, cálculo del tamaño muestral, plan de análisis y criterios de éxito.
+
+::: {.webex-solution boton="Ver solución"}
+Sigue la plantilla de informes registrados de una revista (o del Center for Open Science). Explica cómo tratarás las desviaciones del procedimiento original y qué conclusiones sacarás con cada resultado posible.
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c20-tipo titulo="¿Qué tipo de replicación es?" categorias="Replicación directa|Replicación conceptual|Reproducción computacional"}
+- Repetir el experimento con los mismos materiales en otra universidad → Replicación directa
+- Ejecutar el código de los autores con sus datos → Reproducción computacional
+- Poner a prueba la misma hipótesis con otra medida de la confianza → Replicación conceptual
+- Repetir una encuesta con el mismo cuestionario en otra muestra → Replicación directa
+:::
+
+::: {.ordenar #ia-c20-pasos titulo="Ordena una replicación como informe registrado"}
+1. Elegir el estudio y justificar la replicación
+2. Obtener los materiales originales
+3. Calcular la muestra y definir los criterios de éxito
+4. Someter el protocolo a revisión
+5. Recoger y analizar los datos
+6. Publicar el resultado sea cual sea
+:::
+
+## Reto evaluable {#reto-c20}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 20 · Planificar una replicación
+1. Elige un estudio de tu área y justifica por qué replicarlo.
+2. Calcula el tamaño muestral con al menos dos criterios.
+3. Define a priori tres criterios de éxito.
+4. Escribe un protocolo de dos páginas listo para preregistrar.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. Repetir un estudio con los mismos materiales y otra muestra es una replicación {{< fitb "directa" ignorecase=true >}}
+2. Una replicación conceptual cambia {{< mcq "la muestra solamente" "*la operacionalización" "los datos y el código" >}}
+3. Lo habitual es que las réplicas obtengan efectos menores que los originales. {{< torf true >}}
+4. Calcular la potencia de la réplica con el efecto original suele producir muestras suficientes. {{< torf false >}}
+5. Según Simonsohn, una réplica con unas 2,5 veces el tamaño original permite evaluar el efecto {{< mcq "d₉₀" "*d₃₃" "d₅₀" >}}
+6. Distintos criterios de éxito pueden dar conclusiones distintas sobre la misma réplica. {{< torf true >}}
+7. En un informe registrado, la revista evalúa el protocolo antes de recoger los datos. {{< torf true >}}
+8. ¿Qué debe hacerse antes de ver los datos de una réplica?
+
+{{< longmcq "Nada, los criterios se eligen al final" "*Definir y registrar los criterios de éxito y el plan de análisis" "Decidir el resultado que se quiere obtener" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- O cercana.
+- Otras medidas o manipulaciones.
+- Por el sesgo de publicación.
+- El efecto original suele estar inflado.
+- El efecto detectable con un 33 % de potencia.
+- Por eso se definen antes.
+- Aceptación en principio.
+- Evita elegir el criterio a la vista de los datos.
+:::

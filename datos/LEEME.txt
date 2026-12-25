@@ -3,3 +3,11 @@ Datos de los ejercicios del libro. Son simulados con fines didácticos salvo que
 metadatos.csv: 120 registros de metadatos simulados (semilla 2028) de tres tipos de editor, con un 1 si el registro incluye resumen, ORCID, ROR, financiador, licencia y referencias (capítulo 15). Los DOI usan el prefijo de pruebas 10.5555 y no existen.
 
 altmetria.csv: 200 artículos simulados (semilla 2028) con citas, lectores de Mendeley, menciones en redes, noticias y documentos de políticas, que imitan los patrones descritos en la literatura (capítulo 16).
+
+autoria_genero.csv: 3000 artículos simulados (semilla 2041) con año, campo y género inferido de la primera y la última autoría, incluidos los casos no clasificados. Capítulo 17.
+
+carreras.csv: 800 trayectorias simuladas (semilla 2042) con año de primera y última publicación, movilidad internacional, publicaciones e impacto normalizado. Capítulo 18.
+
+proyectos.csv y evaluaciones.csv: 300 proyectos simulados con financiación, publicaciones e impacto (semilla 2043), y las notas de tres evaluadores simulados a 60 propuestas (semilla 2044). Capítulo 19.
+
+replicaciones.csv: 20 pares simulados (semilla 2045) de estudios originales, publicados solo si eran significativos, y sus réplicas con 2,5 veces más participantes. Capítulo 20.

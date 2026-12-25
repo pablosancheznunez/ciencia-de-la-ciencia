@@ -302,3 +302,60 @@ Efecto de la investigación en la sociedad, la economía, la cultura, la salud o
 
 ### Indicador compuesto {#gl-compuesto}
 Cifra que agrega varias fuentes con pesos elegidos por quien la construye. → [Capítulo 16](16-altmetria.qmd)
+
+### Brecha de género {#gl-brecha}
+Diferencia sistemática entre mujeres y hombres en participación, reconocimiento, recursos o carreras. → [Capítulo 17](17-genero.qmd)
+
+### Posición de autoría {#gl-posicion-autoria}
+Lugar de una persona en la lista de autores; en muchas áreas, la primera indica quien hizo el trabajo y la última quien lo dirigió. → [Capítulo 17](17-genero.qmd)
+
+### Inferencia de género {#gl-inferencia-genero}
+Asignación automática de un género probable a partir del nombre de pila, con errores que varían según el origen de los nombres. → [Capítulo 17](17-genero.qmd)
+
+### Efecto tijera {#gl-tijera}
+Disminución de la proporción de mujeres en cada escalón de la carrera académica (leaky pipeline). → [Capítulo 17](17-genero.qmd)
+
+### Interseccionalidad {#gl-interseccionalidad}
+Perspectiva que estudia cómo se combinan distintas dimensiones de desigualdad (género, origen, clase, etnia). → [Capítulo 17](17-genero.qmd)
+
+### Carrera científica {#gl-carrera}
+Trayectoria de una persona en la investigación, aproximada en los datos bibliográficos por sus publicaciones y afiliaciones. → [Capítulo 18](18-carreras.qmd)
+
+### Cohorte {#gl-cohorte}
+Grupo de personas que comparten el momento de inicio, como el año de la primera publicación. → [Capítulo 18](18-carreras.qmd)
+
+### Edad académica {#gl-edad-academica}
+Años transcurridos desde la primera publicación de una persona. → [Capítulo 18](18-carreras.qmd)
+
+### Movilidad científica {#gl-movilidad}
+Cambio de institución o país de afiliación a lo largo de la carrera. → [Capítulo 18](18-carreras.qmd)
+
+### Sesgo de supervivencia {#gl-supervivencia-sesgo}
+Error de sacar conclusiones observando solo a quienes siguieron (en la investigación, en el mercado), que no son una muestra representativa. → [Capítulo 18](18-carreras.qmd)
+
+### Rendimientos decrecientes {#gl-rendimientos}
+Situación en que los resultados crecen menos que proporcionalmente con los recursos invertidos. → [Capítulo 19](19-financiacion.qmd)
+
+### Acuerdo entre evaluadores {#gl-acuerdo}
+Grado en que distintos evaluadores dan notas parecidas al mismo objeto, como una propuesta de proyecto. → [Capítulo 19](19-financiacion.qmd)
+
+### Lotería parcial {#gl-loteria}
+Procedimiento que sortea la financiación entre las propuestas que superan un umbral de calidad. → [Capítulo 19](19-financiacion.qmd)
+
+### Tasa de éxito {#gl-tasa-exito}
+Proporción de propuestas presentadas que reciben financiación en una convocatoria. → [Capítulo 19](19-financiacion.qmd)
+
+### Replicación directa {#gl-replicacion-directa}
+Repetición de un estudio con el mismo procedimiento y materiales en una muestra nueva. → [Capítulo 20](20-replicacion.qmd)
+
+### Replicación conceptual {#gl-replicacion-conceptual}
+Puesta a prueba de la misma hipótesis con otras medidas o manipulaciones. → [Capítulo 20](20-replicacion.qmd)
+
+### Informe registrado {#gl-informe-registrado}
+Formato de publicación en el que el protocolo se revisa y acepta antes de recoger los datos. → [Capítulo 20](20-replicacion.qmd)
+
+### Pequeños telescopios {#gl-telescopios}
+Criterio de Simonsohn: una réplica fracasa de forma informativa si descarta el efecto que el estudio original podía detectar con un 33 % de potencia. → [Capítulo 20](20-replicacion.qmd)
+
+### Criterio de éxito {#gl-criterio-exito}
+Regla definida antes del estudio para decidir si una replicación confirma el resultado original. → [Capítulo 20](20-replicacion.qmd)

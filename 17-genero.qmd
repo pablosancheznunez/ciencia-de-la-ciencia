@@ -1,0 +1,280 @@
+---
+engine: markdown
+---
+
+# Capítulo 17. Género y diversidad en la ciencia {#sec-cap17}
+
+::: {.callout-note appearance="default"}
+## Objetivos
+- Describir las principales desigualdades de género documentadas en la producción, la autoría, las citas y las carreras científicas.
+- Medir la participación por género en un conjunto de publicaciones y por posición de autoría.
+- Evaluar críticamente los métodos de inferencia de género a partir de nombres y sus sesgos.
+:::
+
+::: {.callout-note appearance="simple" icon="false"}
+## Glosario del capítulo
+[Brecha de género](92-glosario.qmd#gl-brecha) · [Posición de autoría](92-glosario.qmd#gl-posicion-autoria) · [Inferencia de género](92-glosario.qmd#gl-inferencia-genero) · [Efecto tijera](92-glosario.qmd#gl-tijera) · [Interseccionalidad](92-glosario.qmd#gl-interseccionalidad)
+:::
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Descargas
+[Plantilla de entrega del reto (.qmd)](plantillas/entrega_reto.qmd){.btn .btn-outline-primary .btn-sm download="entrega_reto.qmd"}
+:::
+
+## Lectura obligatoria
+
+::: {.lectura}
+Larivière, V.; Ni, C.; Gingras, Y.; Cronin, B.; Sugimoto, C. R. (2013). [Bibliometrics: Global gender disparities in science](https://doi.org/10.1038/504211a). *Nature*, 504(7479), 211-213.
+:::
+
+### Lecturas complementarias {.unnumbered}
+
+- @huang2020 — Con más de un millón de carreras, la brecha de producción total se explica en gran parte por la diferente duración de las carreras.
+- @santamaria2018 — Comparación de servicios que infieren el género a partir del nombre y de sus errores.
+
+## 1. Qué sabemos
+
+La investigación sobre la investigación ha documentado desigualdades persistentes, aunque con grandes diferencias entre países y disciplinas:
+
+| Dimensión | Hallazgo frecuente | Ejemplo de estudio |
+|---|---|---|
+| **Participación** | Las mujeres son minoría entre los autores en muchas áreas, sobre todo en física, ingeniería y matemáticas | @lariviere2013 |
+| **Posiciones de prestigio** | Menos presencia como última autora (quien suele dirigir) y como autora única | @lariviere2013 |
+| **Carreras** | Carreras más cortas en promedio, que explican buena parte de la diferencia en producción total | @huang2020 |
+| **Efecto tijera** | La proporción de mujeres disminuye en cada escalón de la carrera | Informes como *She Figures* de la Comisión Europea |
+| **Reconocimiento** | Diferencias en citas, premios y financiación, según el campo y el periodo | Literatura revisada en el capítulo 6 |
+
+: Desigualdades de género documentadas {#tbl-c17-hallazgos}
+
+@huang2020 mostraron con más de un millón de carreras que, a igual duración de la carrera, la producción anual y el impacto de mujeres y hombres son parecidos; la diferencia acumulada se debe sobre todo a que más mujeres abandonan antes. La pregunta pasa entonces de «quién produce más» a **por qué unas carreras se interrumpen**.
+
+## 2. Medir la participación por posición de autoría
+
+`datos/autoria_genero.csv` contiene 3000 artículos **simulados** con el año, el campo y el género inferido de la primera y la última autoría (incluidos los casos en que no se pudo inferir).
+
+```{webr}
+#| autorun: true
+a <- read.csv("datos/autoria_genero.csv")
+head(a, 4)
+round(100 * prop.table(table(a$primera)), 1)
+```
+
+El 11 % de los nombres no permite inferir el género. Excluyéndolos, el porcentaje de mujeres por campo y posición:
+
+```{webr}
+#| autorun: true
+pct_mujer <- function(x) round(100 * mean(x[x != "desconocido"] == "mujer"), 1)
+data.frame(primera = tapply(a$primera, a$campo, pct_mujer),
+           ultima = tapply(a$ultima, a$campo, pct_mujer))
+```
+
+En todos los campos, la proporción de mujeres es menor en la última autoría que en la primera: un patrón coherente con el efecto tijera, porque la última posición suele corresponder a quien dirige el trabajo.
+
+### Ejercicio 17.1 {.unnumbered}
+
+Calcula el porcentaje de mujeres en la primera autoría en el periodo 2017-2024.
+
+```{webr}
+#| exercise: c17_periodo
+#| setup: true
+a <- read.csv("datos/autoria_genero.csv")
+pct_mujer <- function(x) round(100 * mean(x[x != "desconocido"] == "mujer"), 1)
+```
+
+```{webr}
+#| exercise: c17_periodo
+pct_mujer(a$primera[a$anio >= ______])
+```
+
+::: {.hint exercise="c17_periodo"}
+El periodo empieza en `2017`.
+:::
+
+::: {.solution exercise="c17_periodo"}
+```r
+pct_mujer(a$primera[a$anio >= 2017])
+```
+En torno al 43 %, frente al 30 % de 2000-2008: la participación crece, pero el ritmo y el punto de partida varían mucho entre campos.
+:::
+
+```{webr}
+#| exercise: c17_periodo
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), pct_mujer(a$primera[a$anio >= 2017])))) list(correct = TRUE, message = "Correcto.") else
+  list(correct = FALSE, message = "Filtra con anio >= 2017.")
+```
+
+## 3. Inferir el género a partir del nombre: cuidado
+
+Las bases bibliográficas no registran el género. La mayoría de los estudios lo **infieren** a partir del nombre de pila con diccionarios o servicios como Genderize o Gender API. @santamaria2018 compararon estos servicios y encontraron que funcionan razonablemente con nombres de Europa y América del Norte, pero fallan mucho más con nombres asiáticos, con iniciales y con nombres ambiguos.
+
+::: {.callout-warning}
+## Limitaciones que hay que declarar
+- **Binarismo**: la inferencia asigna «mujer» u «hombre» y no refleja la identidad de género de las personas.
+- **Sesgo por origen**: los errores y los «desconocidos» se concentran en ciertos países, lo que sesga las comparaciones internacionales.
+- **Iniciales**: muchas bases solo registran la inicial del nombre en artículos antiguos.
+- **Umbral**: decidir con qué probabilidad mínima se asigna un género cambia los resultados.
+
+Informa del porcentaje de nombres no clasificados por país y periodo, del servicio y del umbral, y haz un análisis de sensibilidad. Cuando sea posible, usa datos autodeclarados (encuestas, registros institucionales).
+:::
+
+### Ejercicio 17.2 {.unnumbered}
+
+¿Qué porcentaje de las últimas autorías no tiene género inferido?
+
+```{webr}
+#| exercise: c17_desc
+#| setup: true
+a <- read.csv("datos/autoria_genero.csv")
+```
+
+```{webr}
+#| exercise: c17_desc
+round(100 * mean(a$ultima == "______"), 1)
+```
+
+::: {.hint exercise="c17_desc"}
+La categoría se llama `desconocido`.
+:::
+
+::: {.solution exercise="c17_desc"}
+```r
+round(100 * mean(a$ultima == "desconocido"), 1)
+```
+Alrededor del 12 %. Si esos casos no se reparten al azar entre géneros, los porcentajes calculados sin ellos están sesgados.
+:::
+
+```{webr}
+#| exercise: c17_desc
+#| check: true
+if (isTRUE(all.equal(as.numeric(.result), round(100 * mean(a$ultima == "desconocido"), 1)))) list(correct = TRUE, message = "Correcto.") else
+  list(correct = FALSE, message = "Compara con \"desconocido\".")
+```
+
+## Laboratorio: el efecto tijera {#lab-c17-tijera}
+
+::: {.laboratorio}
+::: {.laboratorio-etiqueta}
+Laboratorio · cálculo en tu navegador
+:::
+
+Parte de un porcentaje de mujeres al empezar el doctorado y fija qué proporción de mujeres y de hombres continúa en cada transición. Observa cómo diferencias pequeñas en cada escalón producen grandes diferencias arriba.
+
+```{ojs}
+//| echo: false
+rango = window.Lab.rango
+viewof m0 = rango("Mujeres al empezar el doctorado (%)", [10, 70], {value: 52})
+viewof cm = rango("Mujeres que continúan en cada transición (%)", [30, 95], {value: 60})
+viewof ch = rango("Hombres que continúan en cada transición (%)", [30, 95], {value: 70})
+```
+
+```{ojs}
+//| echo: false
+{
+  const etapas = ["Doctorado", "Posdoctorado", "Profesorado inicial", "Profesorado titular", "Cátedra"];
+  let m = m0, h = 100 - m0; const filas = [];
+  etapas.forEach((e, i) => { if (i) { m *= cm / 100; h *= ch / 100; } filas.push([e, 100 * m / (m + h)]); });
+  const d = html`<div role="status"></div>`;
+  d.innerHTML = `<svg viewBox="0 0 460 170" width="100%" style="max-width:500px" role="img" aria-label="Porcentaje de mujeres por etapa de la carrera">
+    ${filas.map(([e, p], i) => `<rect x="150" y="${10 + i * 31}" width="${2.8 * p}" height="22" rx="3" fill="#eb6834"/><text x="144" y="${25 + i * 31}" font-size="11" text-anchor="end" fill="currentColor">${e}</text><text x="${156 + 2.8 * p}" y="${25 + i * 31}" font-size="11" fill="currentColor">${p.toFixed(0)} %</text>`).join("")}</svg>
+    <p>Con estas tasas, el porcentaje de mujeres pasa del <strong>${m0} %</strong> en el doctorado al <strong>${filas[4][1].toFixed(0)} %</strong> en la cátedra.</p>`;
+  return d;
+}
+```
+
+Los porcentajes de una foto fija mezclan cohortes: parte de la diferencia en cátedra refleja cuándo empezaron esas personas su carrera. Por eso los estudios longitudinales siguen cohortes.
+:::
+
+## 4. Diversidad más allá del género
+
+La diversidad en ciencia incluye también el **origen geográfico**, la **clase social**, la **etnia**, la **discapacidad** o la **lengua**. La **interseccionalidad** recuerda que estas dimensiones se combinan: las desigualdades que vive una investigadora de un país periférico no son la suma de las de «mujer» y «periferia». Medir estas dimensiones requiere datos que las bases bibliográficas no tienen, y su recogida plantea cuestiones éticas y de protección de datos que deben resolverse antes del estudio.
+
+## Caso práctico resuelto
+
+::: {.callout-note appearance="simple" icon="false"}
+## La autoría femenina en las revistas españolas de documentación
+Una investigadora estudia la participación de mujeres en las revistas españolas de documentación entre 2000 y 2024.
+
+1. **Datos**: artículos de OpenAlex por ISSN; nombres completos de los autores.
+2. **Inferencia**: diccionario de nombres españoles y un servicio en línea para el resto; umbral de probabilidad 0,9; el 6 % queda sin clasificar (sobre todo nombres no españoles).
+3. **Validación**: comprueba a mano 200 casos con fuentes públicas (perfiles institucionales): 97 % de acierto.
+4. **Resultados** por posición de autoría y periodo, con intervalos de confianza.
+5. **Sensibilidad**: repite con umbral 0,7 y asignando todos los desconocidos a un género y luego al otro; las conclusiones se mantienen.
+:::
+
+## Ejercicios graduados
+
+**Básico.** Busca el informe *She Figures* más reciente y anota el porcentaje de mujeres en el grado más alto de la carrera académica en España y en la UE.
+
+::: {.webex-solution boton="Ver solución"}
+Compara la cifra con la del doctorado. La diferencia entre ambas es una forma sencilla de mostrar el efecto tijera, aunque recuerda que una foto fija mezcla cohortes.
+:::
+
+**Intermedio.** Calcula con `autoria_genero.csv` la diferencia entre primera y última autoría por periodo. ¿Se reduce con el tiempo?
+
+::: {.webex-solution boton="Ver solución"}
+Crea los periodos con `cut()` y aplica `pct_mujer()` a cada posición por periodo. En los datos simulados ambas crecen y la diferencia se mantiene; en datos reales, compruébalo por campo.
+:::
+
+**Avanzado.** Toma una muestra de 100 nombres de autores de tu área, infiere su género con un servicio y comprueba a mano los resultados. ¿Dónde se concentran los errores?
+
+::: {.webex-solution boton="Ver solución"}
+Calcula el acierto, el porcentaje de no clasificados y desglosa los errores por país de afiliación. Informa de ellos en la metodología, como en el caso práctico.
+:::
+
+## Actividades
+
+::: {.clasificar #ia-c17-lim titulo="¿Limitación de la inferencia de género o no?" categorias="Limitación|No es una limitación"}
+- Los nombres con solo inicial no se pueden clasificar → Limitación
+- La inferencia no refleja la identidad de género de las personas → Limitación
+- Los errores se concentran en nombres de ciertos países → Limitación
+- Validar una muestra a mano con fuentes públicas → No es una limitación
+:::
+
+::: {.ordenar #ia-c17-pasos titulo="Ordena un estudio de autoría por género"}
+1. Definir la población de publicaciones y el periodo
+2. Extraer los nombres completos de los autores
+3. Inferir el género con un umbral declarado
+4. Validar una muestra a mano
+5. Analizar por posición, campo y periodo con análisis de sensibilidad
+:::
+
+## Reto evaluable {#reto-c17}
+
+::: {.callout-important appearance="simple" icon="false"}
+## Reto del capítulo 17 · Género en tu campo
+1. Reúne al menos 300 artículos de tu campo con los nombres completos de sus autores.
+2. Infiere el género con un método documentado y valida una muestra.
+3. Calcula la participación por posición de autoría y periodo.
+4. Discute los resultados y las limitaciones del método, con un análisis de sensibilidad.
+
+**Entrega:** con la [plantilla de entrega](plantillas/entrega_reto.qmd). Este reto **no tiene solución en el libro**.
+:::
+
+## Autoevaluación
+
+Responde a todas las preguntas y pulsa **Mostrar respuestas**. No cuenta para la nota.
+
+::: {.webex-check .webex-box}
+1. La disminución de la proporción de mujeres en cada escalón de la carrera se llama efecto {{< fitb "tijera" ignorecase=true >}}
+2. Según Huang y colaboradores, gran parte de la brecha en producción total se explica por {{< mcq "menor productividad anual" "*carreras más cortas" "menos citas por artículo" >}}
+3. La posición de autoría que suele corresponder a quien dirige el trabajo es la {{< mcq "primera" "*última" "intermedia" >}}
+4. La inferencia de género a partir del nombre funciona igual de bien con nombres de todos los países. {{< torf false >}}
+5. Los nombres sin género inferido pueden sesgar los resultados si no se reparten al azar. {{< torf true >}}
+6. Considerar cómo se combinan género, origen y clase social es una perspectiva {{< fitb "interseccional" ignorecase=true >}}
+7. Una foto fija de la proporción de mujeres por categoría mezcla cohortes distintas. {{< torf true >}}
+8. ¿Qué debe declararse en un estudio que infiere el género?
+
+{{< longmcq "Solo el servicio usado" "*El método, el umbral, el porcentaje no clasificado y un análisis de sensibilidad" "Nada, porque es un método estándar" >}}
+:::
+
+::: {.webex-solution boton="Ver explicaciones"}
+- *Leaky pipeline* o tijera.
+- A igual duración, la producción es parecida.
+- Por convención en muchas áreas experimentales.
+- Falla más con nombres asiáticos y con iniciales.
+- Por eso se informa del porcentaje.
+- Interseccionalidad.
+- Hacen falta estudios de cohortes.
+- La transparencia permite valorar el sesgo.
+:::
